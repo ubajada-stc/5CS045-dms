@@ -1,0 +1,24 @@
+touch .gitignore
+```
+
+5. **Edit .gitignore** and add:
+```
+# Dependencies
+/vendor/
+/node_modules/
+
+# Environment
+.env
+
+# Logs
+/storage/logs/*.log
+
+# IDE
+.idea/
+.vscode/
+*.sublime-project
+*.sublime-workspace
+
+# OS
+.DS_Store
+Thumbs.db
