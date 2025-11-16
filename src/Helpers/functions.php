@@ -1,11 +1,4 @@
-Great! Let's move to Step 7: Helper Functions.
-Step 7: Creating Helper Functions
-We'll create some utility functions that we'll use throughout the application. Let's start with moving the GUID generator to a helper file and adding other useful functions.
-Actions for you:
-
-Create src/Helpers/functions.php:
-
-php<?php
+<?php
 
 /**
  * Generate a GUID (UUID v4)

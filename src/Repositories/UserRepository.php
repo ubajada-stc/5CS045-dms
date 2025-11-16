@@ -26,7 +26,7 @@ class UserRepository
         try {
             $stmt = $this->db->prepare($sql);
             
-            $guid = $this->generateGuid();
+            $guid = generateGuid();
             
             $stmt->execute([
                 ':guid' => $guid,
@@ -223,23 +223,5 @@ class UserRepository
             error_log("Error checking email existence: " . $e->getMessage());
             return false;
         }
-    }
-
-    /**
-     * Generate a GUID (UUID v4)
-     */
-    private function generateGuid(): string
-    {
-        return sprintf(
-            '%04x%04x-%04x-%04x-%04x-%04x%04x%04x',
-            mt_rand(0, 0xffff),
-            mt_rand(0, 0xffff),
-            mt_rand(0, 0xffff),
-            mt_rand(0, 0x0fff) | 0x4000,
-            mt_rand(0, 0x3fff) | 0x8000,
-            mt_rand(0, 0xffff),
-            mt_rand(0, 0xffff),
-            mt_rand(0, 0xffff)
-        );
     }
 }
