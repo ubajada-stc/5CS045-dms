@@ -127,3 +127,20 @@ function dd($var): void
     echo '</pre>';
     die();
 }
+
+function view(string $viewPath, array $data = []): void
+{
+    // Extract data array to variables
+    extract($data);
+    
+    // Build full path
+    $filePath = __DIR__ . '/../Views/' . $viewPath . '.php';
+    
+    // Check if view exists
+    if (!file_exists($filePath)) {
+        throw new Exception("View not found: {$viewPath}");
+    }
+    
+    // Include the view
+    require $filePath;
+}

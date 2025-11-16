@@ -22,3 +22,5 @@ touch .gitignore
 # OS
 .DS_Store
 Thumbs.db
+
+project_status.md
