@@ -76,30 +76,6 @@ function hasRole(string $role): bool
 }
 
 /**
- * Set flash message in session
- */
-function setFlashMessage(string $type, string $message): void
-{
-    $_SESSION['flash_message'] = [
-        'type' => $type,  // success, error, warning, info
-        'message' => $message
-    ];
-}
-
-/**
- * Get and clear flash message
- */
-function getFlashMessage(): ?array
-{
-    if (isset($_SESSION['flash_message'])) {
-        $message = $_SESSION['flash_message'];
-        unset($_SESSION['flash_message']);
-        return $message;
-    }
-    return null;
-}
-
-/**
  * Generate a random order number
  */
 function generateOrderNumber(): string
@@ -143,4 +119,129 @@ function view(string $viewPath, array $data = []): void
     
     // Include the view
     require $filePath;
+}
+
+/**
+ * Set flash message
+ * 
+ * @param string $type (success, error, warning, info)
+ * @param string $message
+ * @return void
+ */
+function setFlash(string $type, string $message): void
+{
+    $_SESSION['flash'][$type] = $message;
+}
+
+/**
+ * Get flash message and clear it
+ * 
+ * @param string $type
+ * @return string|null
+ */
+function getFlash(string $type): ?string
+{
+    if (isset($_SESSION['flash'][$type])) {
+        $message = $_SESSION['flash'][$type];
+        unset($_SESSION['flash'][$type]);
+        return $message;
+    }
+    return null;
+}
+
+/**
+ * Check if flash message exists
+ * 
+ * @param string $type
+ * @return bool
+ */
+function hasFlash(string $type): bool
+{
+    return isset($_SESSION['flash'][$type]);
+}
+
+/**
+ * Require user to be logged in (redirect to login if not)
+ * 
+ * @return void
+ */
+function requireAuth(): void
+{
+    if (!isLoggedIn()) {
+        setFlash('error', 'Please login to access this page.');
+        redirect('/login');
+        exit;
+    }
+}
+
+/**
+ * Require user to have a specific role (redirect to dashboard if not)
+ *
+ * @param string $role
+ * @return void
+ */
+function requireRole(string $role): void
+{
+    if (!hasRole($role)) {
+        setFlash('error', 'Access denied. You do not have permission to access this page.');
+        redirect('/dashboard');
+        exit;
+    }
+}
+
+/**
+ * Get environment variable value
+ *
+ * @param string $key
+ * @param mixed $default
+ * @return mixed
+ */
+function env(string $key, $default = null)
+{
+    return $_ENV[$key] ?? $default;
+}
+
+/**
+ * Verify Google reCAPTCHA v2 response
+ *
+ * @param string $response The reCAPTCHA response token
+ * @return bool
+ */
+function verifyRecaptcha(string $response): bool
+{
+    $secretKey = env('RECAPTCHA_SECRET_KEY');
+
+    // If no secret key is configured, skip verification (for development)
+    if (empty($secretKey) || $secretKey === 'your_recaptcha_secret_key_here') {
+        return true;
+    }
+
+    // Make request to Google's verification endpoint
+    $verifyUrl = 'https://www.google.com/recaptcha/api/siteverify';
+
+    $data = [
+        'secret' => $secretKey,
+        'response' => $response,
+        'remoteip' => $_SERVER['REMOTE_ADDR'] ?? ''
+    ];
+
+    $options = [
+        'http' => [
+            'header' => "Content-type: application/x-www-form-urlencoded\r\n",
+            'method' => 'POST',
+            'content' => http_build_query($data)
+        ]
+    ];
+
+    $context = stream_context_create($options);
+    $result = @file_get_contents($verifyUrl, false, $context);
+
+    if ($result === false) {
+        error_log('reCAPTCHA verification failed: Unable to contact Google servers');
+        return false;
+    }
+
+    $resultJson = json_decode($result, true);
+
+    return isset($resultJson['success']) && $resultJson['success'] === true;
 }

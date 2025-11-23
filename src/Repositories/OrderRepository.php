@@ -2,72 +2,108 @@
 
 namespace App\Repositories;
 
-use App\Config\Database;
 use App\Models\Order;
-use PDO;
+use App\Repositories\OrderStatusHistoryRepository;
 
 class OrderRepository
 {
     private $db;
+    private $statusHistoryRepo;
 
-    public function __construct()
+    public function __construct($db)
     {
-        $this->db = Database::getInstance()->getConnection();
+        $this->db = $db;
+        $this->statusHistoryRepo = new OrderStatusHistoryRepository();
     }
 
     /**
      * Create a new order
      */
-    public function create(Order $order): ?Order
+    public function create(
+        string $guid,
+        int $customerId,
+        ?int $driverId,
+        ?int $dispatcherId,
+        string $pickupAddress,
+        ?float $pickupLat,
+        ?float $pickupLng,
+        ?string $pickupContactName,
+        ?string $pickupContactPhone,
+        string $deliveryAddress,
+        ?float $deliveryLat,
+        ?float $deliveryLng,
+        string $deliveryContactName,
+        string $deliveryContactPhone,
+        ?string $packageDescription,
+        ?float $packageWeight,
+        ?string $packageSize,
+        ?string $specialInstructions,
+        string $status,
+        ?float $price,
+        ?string $scheduledPickupTime,
+        ?string $scheduledDeliveryTime = null
+    ): ?int
     {
         $sql = "INSERT INTO orders (guid, order_number, customer_id, driver_id, dispatcher_id,
                 pickup_address, pickup_lat, pickup_lng, pickup_contact_name, pickup_contact_phone,
                 delivery_address, delivery_lat, delivery_lng, delivery_contact_name, delivery_contact_phone,
                 package_description, package_weight, package_size, special_instructions,
-                scheduled_pickup_time, estimated_delivery_time, status, price) 
+                scheduled_pickup_time, scheduled_delivery_time, status, price)
                 VALUES (:guid, :order_number, :customer_id, :driver_id, :dispatcher_id,
                 :pickup_address, :pickup_lat, :pickup_lng, :pickup_contact_name, :pickup_contact_phone,
                 :delivery_address, :delivery_lat, :delivery_lng, :delivery_contact_name, :delivery_contact_phone,
                 :package_description, :package_weight, :package_size, :special_instructions,
-                :scheduled_pickup_time, :estimated_delivery_time, :status, :price)";
+                :scheduled_pickup_time, :scheduled_delivery_time, :status, :price)";
 
         try {
             $stmt = $this->db->prepare($sql);
-            
-            $guid = generateGuid();
+
             $orderNumber = generateOrderNumber();
-            
+
             $stmt->execute([
                 ':guid' => $guid,
                 ':order_number' => $orderNumber,
-                ':customer_id' => $order->getCustomerId(),
-                ':driver_id' => $order->getDriverId(),
-                ':dispatcher_id' => $order->getDispatcherId(),
-                ':pickup_address' => $order->getPickupAddress(),
-                ':pickup_lat' => $order->getPickupLat(),
-                ':pickup_lng' => $order->getPickupLng(),
-                ':pickup_contact_name' => $order->getPickupContactName(),
-                ':pickup_contact_phone' => $order->getPickupContactPhone(),
-                ':delivery_address' => $order->getDeliveryAddress(),
-                ':delivery_lat' => $order->getDeliveryLat(),
-                ':delivery_lng' => $order->getDeliveryLng(),
-                ':delivery_contact_name' => $order->getDeliveryContactName(),
-                ':delivery_contact_phone' => $order->getDeliveryContactPhone(),
-                ':package_description' => $order->getPackageDescription(),
-                ':package_weight' => $order->getPackageWeight(),
-                ':package_size' => $order->getPackageSize(),
-                ':special_instructions' => $order->getSpecialInstructions(),
-                ':scheduled_pickup_time' => $order->getScheduledPickupTime(),
-                ':estimated_delivery_time' => $order->getEstimatedDeliveryTime(),
-                ':status' => $order->getStatus(),
-                ':price' => $order->getPrice()
+                ':customer_id' => $customerId,
+                ':driver_id' => $driverId,
+                ':dispatcher_id' => $dispatcherId,
+                ':pickup_address' => $pickupAddress,
+                ':pickup_lat' => $pickupLat,
+                ':pickup_lng' => $pickupLng,
+                ':pickup_contact_name' => $pickupContactName,
+                ':pickup_contact_phone' => $pickupContactPhone,
+                ':delivery_address' => $deliveryAddress,
+                ':delivery_lat' => $deliveryLat,
+                ':delivery_lng' => $deliveryLng,
+                ':delivery_contact_name' => $deliveryContactName,
+                ':delivery_contact_phone' => $deliveryContactPhone,
+                ':package_description' => $packageDescription,
+                ':package_weight' => $packageWeight,
+                ':package_size' => $packageSize,
+                ':special_instructions' => $specialInstructions,
+                ':scheduled_pickup_time' => $scheduledPickupTime,
+                ':scheduled_delivery_time' => $scheduledDeliveryTime,
+                ':status' => $status,
+                ':price' => $price
             ]);
 
-            $orderId = $this->db->lastInsertId();
-            return $this->findById($orderId);
+            $orderId = (int)$this->db->lastInsertId();
+
+            // Log initial status 'pending'
+            if ($orderId) {
+                $this->statusHistoryRepo->logStatusChange(
+                    $orderId,
+                    $status,
+                    $customerId,
+                    "Order created"
+                );
+            }
+
+            return $orderId;
 
         } catch (\PDOException $e) {
             error_log("Error creating order: " . $e->getMessage());
+            error_log("SQL Error Code: " . $e->getCode());
+            error_log("SQL Error Info: " . print_r($e->errorInfo ?? [], true));
             return null;
         }
     }
@@ -288,7 +324,7 @@ class OrderRepository
      */
     public function update(Order $order): bool
     {
-        $sql = "UPDATE orders 
+        $sql = "UPDATE orders
                 SET driver_id = :driver_id,
                     dispatcher_id = :dispatcher_id,
                     pickup_address = :pickup_address,
@@ -306,6 +342,7 @@ class OrderRepository
                     package_size = :package_size,
                     special_instructions = :special_instructions,
                     scheduled_pickup_time = :scheduled_pickup_time,
+                    scheduled_delivery_time = :scheduled_delivery_time,
                     estimated_delivery_time = :estimated_delivery_time,
                     status = :status,
                     price = :price
@@ -332,6 +369,7 @@ class OrderRepository
                 ':package_size' => $order->getPackageSize(),
                 ':special_instructions' => $order->getSpecialInstructions(),
                 ':scheduled_pickup_time' => $order->getScheduledPickupTime(),
+                ':scheduled_delivery_time' => $order->getScheduledDeliveryTime(),
                 ':estimated_delivery_time' => $order->getEstimatedDeliveryTime(),
                 ':status' => $order->getStatus(),
                 ':price' => $order->getPrice(),
@@ -349,7 +387,7 @@ class OrderRepository
      */
     public function assignDriver(int $orderId, int $driverId, int $dispatcherId): bool
     {
-        $sql = "UPDATE orders 
+        $sql = "UPDATE orders
                 SET driver_id = :driver_id,
                     dispatcher_id = :dispatcher_id,
                     status = 'assigned'
@@ -357,11 +395,23 @@ class OrderRepository
 
         try {
             $stmt = $this->db->prepare($sql);
-            return $stmt->execute([
+            $result = $stmt->execute([
                 ':driver_id' => $driverId,
                 ':dispatcher_id' => $dispatcherId,
                 ':id' => $orderId
             ]);
+
+            // Log the status change to 'assigned'
+            if ($result) {
+                $this->statusHistoryRepo->logStatusChange(
+                    $orderId,
+                    'assigned',
+                    $dispatcherId,
+                    "Driver assigned to order"
+                );
+            }
+
+            return $result;
 
         } catch (\PDOException $e) {
             error_log("Error assigning driver: " . $e->getMessage());
@@ -372,16 +422,36 @@ class OrderRepository
     /**
      * Update order status
      */
-    public function updateStatus(int $orderId, string $status): bool
-    {
+    public function updateStatus(
+        int $orderId,
+        string $status,
+        ?int $changedBy = null,
+        ?string $notes = null,
+        ?float $locationLat = null,
+        ?float $locationLng = null
+    ): bool {
         $sql = "UPDATE orders SET status = :status WHERE id = :id";
 
         try {
             $stmt = $this->db->prepare($sql);
-            return $stmt->execute([
+            $result = $stmt->execute([
                 ':status' => $status,
                 ':id' => $orderId
             ]);
+
+            // Log the status change in history
+            if ($result) {
+                $this->statusHistoryRepo->logStatusChange(
+                    $orderId,
+                    $status,
+                    $changedBy,
+                    $notes,
+                    $locationLat,
+                    $locationLng
+                );
+            }
+
+            return $result;
 
         } catch (\PDOException $e) {
             error_log("Error updating order status: " . $e->getMessage());
@@ -472,7 +542,7 @@ class OrderRepository
      */
     public function findAllWithDetails(): array
     {
-        $sql = "SELECT o.*, 
+        $sql = "SELECT o.*,
                        c.full_name as customer_name, c.email as customer_email,
                        d.full_name as driver_name, d.email as driver_email,
                        disp.full_name as dispatcher_name
@@ -481,16 +551,21 @@ class OrderRepository
                 LEFT JOIN users d ON o.driver_id = d.id
                 LEFT JOIN users disp ON o.dispatcher_id = disp.id
                 ORDER BY o.created_at DESC";
-        
+
         try {
             $stmt = $this->db->prepare($sql);
             $stmt->execute();
-            
+
             $orders = [];
             while ($data = $stmt->fetch()) {
-                $orders[] = Order::fromArray($data);
+                $order = Order::fromArray($data);
+                // Add customer, driver, and dispatcher names as properties for easy access in views
+                $order->customerName = $data['customer_name'] ?? null;
+                $order->driverName = $data['driver_name'] ?? null;
+                $order->dispatcherName = $data['dispatcher_name'] ?? null;
+                $orders[] = $order;
             }
-            
+
             return $orders;
 
         } catch (\PDOException $e) {
@@ -498,4 +573,144 @@ class OrderRepository
             return [];
         }
     }
+
+    /**
+     * Find orders by status with full details (JOIN with users for names)
+     */
+    public function findByStatusWithDetails(string $status): array
+    {
+        $sql = "SELECT o.*,
+                       c.full_name as customer_name, c.email as customer_email,
+                       d.full_name as driver_name, d.email as driver_email,
+                       disp.full_name as dispatcher_name
+                FROM orders o
+                LEFT JOIN users c ON o.customer_id = c.id
+                LEFT JOIN users d ON o.driver_id = d.id
+                LEFT JOIN users disp ON o.dispatcher_id = disp.id
+                WHERE o.status = :status
+                ORDER BY o.created_at DESC";
+
+        try {
+            $stmt = $this->db->prepare($sql);
+            $stmt->execute([':status' => $status]);
+
+            $orders = [];
+            while ($data = $stmt->fetch()) {
+                $order = Order::fromArray($data);
+                // Add customer name as a property for easy access in views
+                $order->customerName = $data['customer_name'] ?? null;
+                $order->driverName = $data['driver_name'] ?? null;
+                $order->dispatcherName = $data['dispatcher_name'] ?? null;
+                $orders[] = $order;
+            }
+
+            return $orders;
+
+        } catch (\PDOException $e) {
+            error_log("Error finding orders by status with details: " . $e->getMessage());
+            return [];
+        }
+    }
+
+    /**
+     * Find orders by multiple statuses with full details
+     */
+    public function findByStatusesWithDetails(array $statuses): array
+    {
+        if (empty($statuses)) {
+            return [];
+        }
+
+        $placeholders = str_repeat('?,', count($statuses) - 1) . '?';
+        $sql = "SELECT o.*,
+                       c.full_name as customer_name, c.email as customer_email,
+                       d.full_name as driver_name, d.email as driver_email,
+                       disp.full_name as dispatcher_name
+                FROM orders o
+                LEFT JOIN users c ON o.customer_id = c.id
+                LEFT JOIN users d ON o.driver_id = d.id
+                LEFT JOIN users disp ON o.dispatcher_id = disp.id
+                WHERE o.status IN ($placeholders)
+                ORDER BY o.created_at DESC";
+
+        try {
+            $stmt = $this->db->prepare($sql);
+            $stmt->execute($statuses);
+
+            $orders = [];
+            while ($data = $stmt->fetch()) {
+                $order = Order::fromArray($data);
+                // Add customer name as a property for easy access in views
+                $order->customerName = $data['customer_name'] ?? null;
+                $order->driverName = $data['driver_name'] ?? null;
+                $order->dispatcherName = $data['dispatcher_name'] ?? null;
+                $orders[] = $order;
+            }
+
+            return $orders;
+
+        } catch (\PDOException $e) {
+            error_log("Error finding orders by statuses with details: " . $e->getMessage());
+            return [];
+        }
+    }
+
+    /**
+     * Find orders by multiple statuses
+     */
+    public function findByStatuses(array $statuses): array
+    {
+        if (empty($statuses)) {
+            return [];
+        }
+
+        $placeholders = str_repeat('?,', count($statuses) - 1) . '?';
+        $sql = "SELECT * FROM orders
+                WHERE status IN ($placeholders)
+                ORDER BY created_at DESC";
+
+        try {
+            $stmt = $this->db->prepare($sql);
+            $stmt->execute($statuses);
+
+            $orders = [];
+            while ($data = $stmt->fetch()) {
+                $orders[] = Order::fromArray($data);
+            }
+
+            return $orders;
+
+        } catch (\PDOException $e) {
+            error_log("Error finding orders by statuses: " . $e->getMessage());
+            return [];
+        }
+    }
+
+    /**
+     * Find completed orders for today
+     */
+    public function findCompletedToday(): array
+    {
+        $sql = "SELECT * FROM orders
+                WHERE status = 'delivered'
+                AND DATE(updated_at) = CURDATE()
+                ORDER BY updated_at DESC";
+
+        try {
+            $stmt = $this->db->prepare($sql);
+            $stmt->execute();
+
+            $orders = [];
+            while ($data = $stmt->fetch()) {
+                $orders[] = Order::fromArray($data);
+            }
+
+            return $orders;
+
+        } catch (\PDOException $e) {
+            error_log("Error finding completed orders for today: " . $e->getMessage());
+            return [];
+        }
+    }
+
 }

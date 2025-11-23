@@ -4,7 +4,6 @@ namespace App\Repositories;
 
 use App\Config\Database;
 use App\Models\CustomerAddress;
-use PDO;
 
 class CustomerAddressRepository
 {
@@ -18,37 +17,45 @@ class CustomerAddressRepository
     /**
      * Create a new customer address
      */
-    public function create(CustomerAddress $address): ?CustomerAddress
+    public function create(
+        int $userId,
+        string $label,
+        string $address,
+        ?string $lat,
+        ?string $lng,
+        string $contactName,
+        string $contactPhone,
+        int $isDefault = 0
+    ): ?int
     {
-        $sql = "INSERT INTO customer_addresses (guid, user_id, label, address, lat, lng, 
-                contact_name, contact_phone, is_default) 
-                VALUES (:guid, :user_id, :label, :address, :lat, :lng, 
+        $sql = "INSERT INTO customer_addresses (guid, user_id, label, address, lat, lng,
+                contact_name, contact_phone, is_default)
+                VALUES (:guid, :user_id, :label, :address, :lat, :lng,
                 :contact_name, :contact_phone, :is_default)";
 
         try {
             // If this is set as default, unset other defaults first
-            if ($address->getIsDefault()) {
-                $this->unsetAllDefaults($address->getUserId());
+            if ($isDefault) {
+                $this->unsetAllDefaults($userId);
             }
 
             $stmt = $this->db->prepare($sql);
-            
+
             $guid = generateGuid();
-            
+
             $stmt->execute([
                 ':guid' => $guid,
-                ':user_id' => $address->getUserId(),
-                ':label' => $address->getLabel(),
-                ':address' => $address->getAddress(),
-                ':lat' => $address->getLat(),
-                ':lng' => $address->getLng(),
-                ':contact_name' => $address->getContactName(),
-                ':contact_phone' => $address->getContactPhone(),
-                ':is_default' => $address->getIsDefault() ? 1 : 0
+                ':user_id' => $userId,
+                ':label' => $label,
+                ':address' => $address,
+                ':lat' => $lat,
+                ':lng' => $lng,
+                ':contact_name' => $contactName,
+                ':contact_phone' => $contactPhone,
+                ':is_default' => $isDefault
             ]);
 
-            $addressId = $this->db->lastInsertId();
-            return $this->findById($addressId);
+            return (int)$this->db->lastInsertId();
 
         } catch (\PDOException $e) {
             error_log("Error creating customer address: " . $e->getMessage());
@@ -162,9 +169,18 @@ class CustomerAddressRepository
     /**
      * Update address
      */
-    public function update(CustomerAddress $address): bool
+    public function update(
+        int $id,
+        string $label,
+        string $address,
+        ?string $lat,
+        ?string $lng,
+        string $contactName,
+        string $contactPhone,
+        int $isDefault = 0
+    ): bool
     {
-        $sql = "UPDATE customer_addresses 
+        $sql = "UPDATE customer_addresses
                 SET label = :label,
                     address = :address,
                     lat = :lat,
@@ -175,22 +191,28 @@ class CustomerAddressRepository
                 WHERE id = :id";
 
         try {
+            // Get the address to find userId for unsetting defaults
+            $existingAddress = $this->findById($id);
+            if (!$existingAddress) {
+                return false;
+            }
+
             // If this is set as default, unset other defaults first
-            if ($address->getIsDefault()) {
-                $this->unsetAllDefaults($address->getUserId());
+            if ($isDefault) {
+                $this->unsetAllDefaults($existingAddress->getUserId());
             }
 
             $stmt = $this->db->prepare($sql);
-            
+
             return $stmt->execute([
-                ':label' => $address->getLabel(),
-                ':address' => $address->getAddress(),
-                ':lat' => $address->getLat(),
-                ':lng' => $address->getLng(),
-                ':contact_name' => $address->getContactName(),
-                ':contact_phone' => $address->getContactPhone(),
-                ':is_default' => $address->getIsDefault() ? 1 : 0,
-                ':id' => $address->getId()
+                ':label' => $label,
+                ':address' => $address,
+                ':lat' => $lat,
+                ':lng' => $lng,
+                ':contact_name' => $contactName,
+                ':contact_phone' => $contactPhone,
+                ':is_default' => $isDefault,
+                ':id' => $id
             ]);
 
         } catch (\PDOException $e) {
@@ -202,17 +224,17 @@ class CustomerAddressRepository
     /**
      * Set address as default
      */
-    public function setAsDefault(int $addressId): bool
+    public function setAsDefault(int $addressId, int $userId): bool
     {
         try {
-            // First, get the address to know the user_id
+            // First, get the address to verify it exists and belongs to the user
             $address = $this->findById($addressId);
-            if (!$address) {
+            if (!$address || $address->getUserId() !== $userId) {
                 return false;
             }
 
             // Unset all defaults for this user
-            $this->unsetAllDefaults($address->getUserId());
+            $this->unsetAllDefaults($userId);
 
             // Set this address as default
             $sql = "UPDATE customer_addresses SET is_default = 1 WHERE id = :id";
@@ -228,10 +250,10 @@ class CustomerAddressRepository
     /**
      * Unset all default addresses for a user
      */
-    private function unsetAllDefaults(int $userId): bool
+    public function unsetAllDefaults(int $userId): bool
     {
         $sql = "UPDATE customer_addresses SET is_default = 0 WHERE user_id = :user_id";
-        
+
         try {
             $stmt = $this->db->prepare($sql);
             return $stmt->execute([':user_id' => $userId]);

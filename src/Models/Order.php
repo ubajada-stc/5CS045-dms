@@ -10,40 +10,46 @@ class Order
     private $customerId;
     private $driverId;
     private $dispatcherId;
-    
+
     // Pickup details
     private $pickupAddress;
     private $pickupLat;
     private $pickupLng;
     private $pickupContactName;
     private $pickupContactPhone;
-    
+
     // Delivery details
     private $deliveryAddress;
     private $deliveryLat;
     private $deliveryLng;
     private $deliveryContactName;
     private $deliveryContactPhone;
-    
+
     // Package details
     private $packageDescription;
     private $packageWeight;
     private $packageSize;
     private $specialInstructions;
-    
+
     // Scheduling
     private $scheduledPickupTime;
+    private $scheduledDeliveryTime;
     private $estimatedDeliveryTime;
-    
+
     // Status
     private $status;
-    
+
     // Pricing
     private $price;
-    
+
     // Timestamps
     private $createdAt;
     private $updatedAt;
+
+    // Related entity names (populated when using JOIN queries)
+    public $customerName;
+    public $driverName;
+    public $dispatcherName;
 
     // Empty constructor
     public function __construct() {}
@@ -152,6 +158,11 @@ class Order
     public function getScheduledPickupTime(): ?string
     {
         return $this->scheduledPickupTime;
+    }
+
+    public function getScheduledDeliveryTime(): ?string
+    {
+        return $this->scheduledDeliveryTime;
     }
 
     public function getEstimatedDeliveryTime(): ?string
@@ -283,6 +294,11 @@ class Order
     public function setScheduledPickupTime(?string $scheduledPickupTime): void
     {
         $this->scheduledPickupTime = $scheduledPickupTime;
+    }
+
+    public function setScheduledDeliveryTime(?string $scheduledDeliveryTime): void
+    {
+        $this->scheduledDeliveryTime = $scheduledDeliveryTime;
     }
 
     public function setEstimatedDeliveryTime(?string $estimatedDeliveryTime): void
@@ -431,7 +447,11 @@ class Order
         if (isset($data['scheduled_pickup_time'])) {
             $order->setScheduledPickupTime($data['scheduled_pickup_time']);
         }
-        
+
+        if (isset($data['scheduled_delivery_time'])) {
+            $order->setScheduledDeliveryTime($data['scheduled_delivery_time']);
+        }
+
         if (isset($data['estimated_delivery_time'])) {
             $order->setEstimatedDeliveryTime($data['estimated_delivery_time']);
         }

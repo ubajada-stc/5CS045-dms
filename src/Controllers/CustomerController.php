@@ -2,7 +2,7 @@
 
 namespace App\Controllers;
 
-use App\Models\Order;
+use App\Config\Database;
 use App\Repositories\OrderRepository;
 use App\Repositories\CustomerAddressRepository;
 use App\Repositories\OrderStatusHistoryRepository;
@@ -11,36 +11,77 @@ use App\Repositories\UserRepository;
 
 class CustomerController
 {
-    private $orderRepository;
-    private $addressRepository;
-    private $historyRepository;
-    private $notificationRepository;
-    private $userRepository;
+    private OrderRepository $orderRepository;
+    private CustomerAddressRepository $addressRepository;
+    private OrderStatusHistoryRepository $historyRepository;
+    private NotificationRepository $notificationRepository;
+    private UserRepository $userRepository;
 
     public function __construct()
     {
-        $this->orderRepository = new OrderRepository();
+        $db = Database::getInstance()->getConnection();
+        $this->orderRepository = new OrderRepository($db);
         $this->addressRepository = new CustomerAddressRepository();
-        $this->historyRepository = new OrderStatusHistoryRepository();
-        $this->notificationRepository = new NotificationRepository();
-        $this->userRepository = new UserRepository();
+        $this->historyRepository = new OrderStatusHistoryRepository($db);
+        $this->notificationRepository = new NotificationRepository($db);
+        $this->userRepository = new UserRepository($db);
     }
+
+    /**
+     * Customer dashboard
+     */
+    public function dashboard(): void
+    {
+        requireAuth();
+        requireRole('customer');
+
+        $customerId = getCurrentUserId();
+
+        // Get all orders for this customer
+        $orders = $this->orderRepository->findByCustomerId($customerId);
+
+        // Calculate statistics
+        $activeCount = 0;
+        $pendingCount = 0;
+        $completedCount = 0;
+
+        foreach ($orders as $order) {
+            switch ($order->getStatus()) {
+                case 'pending':
+                    $pendingCount++;
+                    break;
+                case 'assigned':
+                case 'picked_up':
+                case 'in_transit':
+                    $activeCount++;
+                    break;
+                case 'delivered':
+                    $completedCount++;
+                    break;
+            }
+        }
+
+        // Get recent orders (limit 5)
+        $recentOrders = array_slice($orders, 0, 5);
+
+        view('customer/dashboard', [
+            'title' => 'Customer Dashboard',
+            'activeCount' => $activeCount,
+            'pendingCount' => $pendingCount,
+            'completedCount' => $completedCount,
+            'recentOrders' => $recentOrders
+        ]);
+    }
+
+    // ==================== ORDER METHODS ====================
 
     /**
      * Show customer's orders
      */
     public function orders(): void
     {
-        // Check if user is logged in
-        if (!isLoggedIn()) {
-            redirect('/login');
-        }
-
-        // Check if user is customer
-        if (!hasRole('customer')) {
-            setFlashMessage('error', 'Access denied. Customers only.');
-            redirect('/dashboard');
-        }
+        requireAuth();
+        requireRole('customer');
 
         $customerId = getCurrentUserId();
         
@@ -62,61 +103,59 @@ class CustomerController
             }
         }
 
-        $this->renderOrdersPage($orders, $activeCount, $pendingCount, $completedCount);
+        view('customer/orders/list', [
+            'title' => 'My Orders',
+            'orders' => $orders,
+            'activeCount' => $activeCount,
+            'pendingCount' => $pendingCount,
+            'completedCount' => $completedCount
+        ]);
     }
 
     /**
      * Show create order form
      */
-    public function createOrder(): void
+    public function createOrderForm(): void
     {
-        // Check if user is logged in
-        if (!isLoggedIn()) {
-            redirect('/login');
-        }
-
-        // Check if user is customer
-        if (!hasRole('customer')) {
-            setFlashMessage('error', 'Access denied. Customers only.');
-            redirect('/dashboard');
-        }
+        requireAuth();
+        requireRole('customer');
 
         $customerId = getCurrentUserId();
         
         // Get saved addresses
         $addresses = $this->addressRepository->findByUserId($customerId);
         
-        $this->renderCreateOrderPage($addresses);
+        view('customer/orders/create', [
+            'title' => 'Create New Order',
+            'addresses' => $addresses
+        ]);
     }
 
     /**
      * Handle order creation form submission
      */
-    public function storeOrder(): void
+    public function createOrder(): void
     {
-        // Check if user is logged in
-        if (!isLoggedIn()) {
-            redirect('/login');
-        }
+        requireAuth();
+        requireRole('customer');
 
-        // Check if user is customer
-        if (!hasRole('customer')) {
-            setFlashMessage('error', 'Access denied. Customers only.');
-            redirect('/dashboard');
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            redirect('/orders/create');
+            return;
         }
 
         $customerId = getCurrentUserId();
 
         // Get form data
         $pickupAddress = sanitize($_POST['pickup_address'] ?? '');
-        $pickupLat = (float)($_POST['pickup_lat'] ?? 0);
-        $pickupLng = (float)($_POST['pickup_lng'] ?? 0);
+        $pickupLat = !empty($_POST['pickup_lat']) ? (float)$_POST['pickup_lat'] : null;
+        $pickupLng = !empty($_POST['pickup_lng']) ? (float)$_POST['pickup_lng'] : null;
         $pickupContactName = sanitize($_POST['pickup_contact_name'] ?? '');
         $pickupContactPhone = sanitize($_POST['pickup_contact_phone'] ?? '');
 
         $deliveryAddress = sanitize($_POST['delivery_address'] ?? '');
-        $deliveryLat = (float)($_POST['delivery_lat'] ?? 0);
-        $deliveryLng = (float)($_POST['delivery_lng'] ?? 0);
+        $deliveryLat = !empty($_POST['delivery_lat']) ? (float)$_POST['delivery_lat'] : null;
+        $deliveryLng = !empty($_POST['delivery_lng']) ? (float)$_POST['delivery_lng'] : null;
         $deliveryContactName = sanitize($_POST['delivery_contact_name'] ?? '');
         $deliveryContactPhone = sanitize($_POST['delivery_contact_phone'] ?? '');
 
@@ -125,24 +164,13 @@ class CustomerController
         $packageSize = sanitize($_POST['package_size'] ?? '');
         $specialInstructions = sanitize($_POST['special_instructions'] ?? '');
         $scheduledPickupTime = !empty($_POST['scheduled_pickup_time']) ? $_POST['scheduled_pickup_time'] : null;
+        $scheduledDeliveryTime = !empty($_POST['scheduled_delivery_time']) ? $_POST['scheduled_delivery_time'] : null;
 
         // Validate inputs
         $errors = [];
 
-        if (empty($pickupAddress)) {
-            $errors[] = 'Pickup address is required';
-        }
-
-        if ($pickupLat == 0 || $pickupLng == 0) {
-            $errors[] = 'Invalid pickup location';
-        }
-
         if (empty($deliveryAddress)) {
             $errors[] = 'Delivery address is required';
-        }
-
-        if ($deliveryLat == 0 || $deliveryLng == 0) {
-            $errors[] = 'Invalid delivery location';
         }
 
         if (empty($deliveryContactName)) {
@@ -157,395 +185,600 @@ class CustomerController
             $errors[] = 'Invalid package size';
         }
 
-        // If validation fails, redirect back with errors
-        if (!empty($errors)) {
-            setFlashMessage('error', implode('<br>', $errors));
-            redirect('/customer/orders/create');
-        }
-
-        // Create order object
-        $order = Order::create(
-            $customerId,
-            $pickupAddress,
-            $pickupLat,
-            $pickupLng,
-            $deliveryAddress,
-            $deliveryLat,
-            $deliveryLng,
-            $deliveryContactName,
-            $deliveryContactPhone
-        );
-
-        // Set optional fields
-        if (!empty($pickupContactName)) {
-            $order->setPickupContactName($pickupContactName);
-        }
-        if (!empty($pickupContactPhone)) {
-            $order->setPickupContactPhone($pickupContactPhone);
-        }
-        if (!empty($packageDescription)) {
-            $order->setPackageDescription($packageDescription);
-        }
-        if ($packageWeight !== null) {
-            $order->setPackageWeight($packageWeight);
-        }
-        if (!empty($packageSize)) {
-            $order->setPackageSize($packageSize);
-        }
-        if (!empty($specialInstructions)) {
-            $order->setSpecialInstructions($specialInstructions);
-        }
-        if (!empty($scheduledPickupTime)) {
-            $order->setScheduledPickupTime($scheduledPickupTime);
-        }
-
-        // Save order to database
-        $createdOrder = $this->orderRepository->create($order);
-
-        if ($createdOrder) {
-            // Log initial status in history
-            $this->historyRepository->logStatusChange(
-                $createdOrder->getId(),
-                'pending',
-                $customerId,
-                'Order created by customer'
-            );
-
-            // Notify all dispatchers
-            $dispatchers = $this->userRepository->findAll('dispatcher');
-            $dispatcherIds = array_map(fn($d) => $d->getId(), $dispatchers);
-            
-            if (!empty($dispatcherIds)) {
-                $this->notificationRepository->notifyMultiple(
-                    $dispatcherIds,
-                    'order_created',
-                    'New Order Created',
-                    'New order ' . $createdOrder->getOrderNumber() . ' needs assignment',
-                    $createdOrder->getId()
-                );
+        // Validation 1: Pickup address and delivery address cannot be the same (unless pickup is null)
+        if (!empty($pickupAddress) && !empty($deliveryAddress)) {
+            // Check if text addresses are the same (case-insensitive)
+            if (strtolower(trim($pickupAddress)) === strtolower(trim($deliveryAddress))) {
+                $errors[] = 'Pickup address and delivery address cannot be the same';
             }
 
-            setFlashMessage('success', 'Order created successfully! Order number: ' . $createdOrder->getOrderNumber());
-            redirect('/customer/orders');
-        } else {
-            setFlashMessage('error', 'Failed to create order. Please try again.');
-            redirect('/customer/orders/create');
+            // Check if coordinates are the same (if both have coordinates)
+            if ($pickupLat !== null && $pickupLng !== null && $deliveryLat !== null && $deliveryLng !== null) {
+                // Compare with tolerance of 0.0001 degrees (about 11 meters)
+                if (abs($pickupLat - $deliveryLat) < 0.0001 && abs($pickupLng - $deliveryLng) < 0.0001) {
+                    $errors[] = 'Pickup location and delivery location cannot be the same';
+                }
+            }
+        }
+
+        // Validation 2: Delivery date/time cannot be earlier than pickup date/time (unless pickup is null)
+        if ($scheduledPickupTime !== null && $scheduledDeliveryTime !== null) {
+            $pickupDateTime = new \DateTime($scheduledPickupTime);
+            $deliveryDateTime = new \DateTime($scheduledDeliveryTime);
+
+            if ($deliveryDateTime <= $pickupDateTime) {
+                $errors[] = 'Delivery time must be after pickup time';
+            }
+        }
+
+        // If validation fails, redirect back with errors
+        if (!empty($errors)) {
+            setFlash('error', implode('<br>', $errors));
+            redirect('/orders/create');
+            return;
+        }
+
+        try {
+            // Create order
+            $orderId = $this->orderRepository->create(
+                generateGuid(),
+                $customerId,
+                null, // driver_id (not assigned yet)
+                null, // dispatcher_id (not assigned yet)
+                $pickupAddress ?: 'Default Warehouse', // Use default if empty
+                $pickupLat,
+                $pickupLng,
+                $pickupContactName,
+                $pickupContactPhone,
+                $deliveryAddress,
+                $deliveryLat,
+                $deliveryLng,
+                $deliveryContactName,
+                $deliveryContactPhone,
+                $packageDescription,
+                $packageWeight,
+                $packageSize,
+                $specialInstructions,
+                'pending', // Initial status
+                null, // price (set by dispatcher later)
+                $scheduledPickupTime,
+                $scheduledDeliveryTime
+            );
+
+            error_log("Order creation result - ID: " . ($orderId ?? 'NULL'));
+
+            if ($orderId) {
+                // Get the created order
+                $order = $this->orderRepository->findById($orderId);
+
+                // Note: Initial status logging is handled in OrderRepository->create()
+                // to avoid duplicate entries in the timeline
+
+                // Notify all dispatchers
+                $dispatchers = $this->userRepository->findAll();
+                $dispatcherIds = [];
+
+                foreach ($dispatchers as $dispatcher) {
+                    if ($dispatcher->getRole() === 'dispatcher') {
+                        $dispatcherIds[] = $dispatcher->getId();
+                    }
+                }
+
+                if (!empty($dispatcherIds)) {
+                    $this->notificationRepository->notifyMultiple(
+                        $dispatcherIds,
+                        'order_created',
+                        'New Order Created',
+                        'New order ' . $order->getOrderNumber() . ' needs assignment',
+                        $orderId
+                    );
+                }
+
+                setFlash('success', 'Order created successfully! Order number: ' . $order->getOrderNumber());
+                redirect('/orders');
+            } else {
+                setFlash('error', 'Failed to create order. Please try again.');
+                redirect('/orders/create');
+            }
+        } catch (\Exception $e) {
+            error_log("Error creating order: " . $e->getMessage());
+            setFlash('error', 'An error occurred. Please try again.');
+            redirect('/orders/create');
         }
     }
 
     /**
-     * Render orders list page
+     * View order details
      */
-    private function renderOrdersPage(array $orders, int $activeCount, int $pendingCount, int $completedCount): void
+    public function viewOrder(string $guid): void
     {
-        $userName = $_SESSION['user_name'];
-        $flash = getFlashMessage();
-        ?>
-        <!DOCTYPE html>
-        <html>
-        <head>
-            <title>My Orders - DMS</title>
-            <style>
-                body { font-family: Arial, sans-serif; max-width: 1200px; margin: 0 auto; padding: 20px; }
-                .header { background: #007bff; color: white; padding: 20px; margin: -20px -20px 20px -20px; }
-                .header h1 { margin: 0; }
-                .header p { margin: 5px 0 0 0; }
-                .nav { background: #f8f9fa; padding: 15px; margin-bottom: 20px; border-radius: 4px; }
-                .nav a { margin-right: 15px; color: #007bff; text-decoration: none; }
-                .nav a:hover { text-decoration: underline; }
-                .flash { padding: 10px; margin-bottom: 20px; border-radius: 4px; }
-                .flash.success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
-                .flash.error { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
-                .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-bottom: 20px; }
-                .stat-card { background: #f8f9fa; padding: 15px; border-radius: 4px; text-align: center; }
-                .stat-card h3 { margin: 0; font-size: 32px; color: #007bff; }
-                .stat-card p { margin: 5px 0 0 0; color: #666; }
-                .btn { display: inline-block; padding: 10px 20px; background: #28a745; color: white; text-decoration: none; border-radius: 4px; }
-                .btn:hover { background: #218838; }
-                .orders-table { width: 100%; border-collapse: collapse; background: white; }
-                .orders-table th { background: #f8f9fa; padding: 12px; text-align: left; border-bottom: 2px solid #dee2e6; }
-                .orders-table td { padding: 12px; border-bottom: 1px solid #dee2e6; }
-                .badge { display: inline-block; padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: bold; }
-                .badge-warning { background: #ffc107; color: #000; }
-                .badge-info { background: #17a2b8; color: white; }
-                .badge-primary { background: #007bff; color: white; }
-                .badge-success { background: #28a745; color: white; }
-                .badge-danger { background: #dc3545; color: white; }
-                .empty { text-align: center; padding: 40px; color: #666; }
-            </style>
-        </head>
-        <body>
-            <div class="header">
-                <h1>My Orders</h1>
-                <p>Welcome, <?= htmlspecialchars($userName) ?>!</p>
-            </div>
+        requireAuth();
+        requireRole('customer');
 
-            <?php if ($flash): ?>
-                <div class="flash <?= $flash['type'] ?>">
-                    <?= $flash['message'] ?>
-                </div>
-            <?php endif; ?>
+        $customerId = getCurrentUserId();
+        $order = $this->orderRepository->findByGuid($guid);
 
-            <div class="nav">
-                <a href="/dashboard">Dashboard</a>
-                <a href="/customer/orders">My Orders</a>
-                <a href="/customer/orders/create">Create Order</a>
-                <a href="/customer/addresses">My Addresses</a>
-                <a href="/logout">Logout</a>
-            </div>
+        // Check if order exists and belongs to customer
+        if (!$order || $order->getCustomerId() !== $customerId) {
+            setFlash('error', 'Order not found.');
+            redirect('/orders');
+            return;
+        }
 
-            <div class="stats">
-                <div class="stat-card">
-                    <h3><?= $activeCount ?></h3>
-                    <p>Active Orders</p>
-                </div>
-                <div class="stat-card">
-                    <h3><?= $pendingCount ?></h3>
-                    <p>Pending Orders</p>
-                </div>
-                <div class="stat-card">
-                    <h3><?= $completedCount ?></h3>
-                    <p>Completed Orders</p>
-                </div>
-            </div>
+        // Get status history
+        $statusHistory = $this->historyRepository->findByOrderIdWithDetails($order->getId());
 
-            <div style="margin-bottom: 20px;">
-                <a href="/customer/orders/create" class="btn">Create New Order</a>
-            </div>
-
-            <?php if (empty($orders)): ?>
-                <div class="empty">
-                    <h2>No orders yet</h2>
-                    <p>Create your first delivery order to get started!</p>
-                    <a href="/customer/orders/create" class="btn">Create Order</a>
-                </div>
-            <?php else: ?>
-                <table class="orders-table">
-                    <thead>
-                        <tr>
-                            <th>Order Number</th>
-                            <th>Pickup</th>
-                            <th>Delivery</th>
-                            <th>Status</th>
-                            <th>Created</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <?php foreach ($orders as $order): ?>
-                            <?php $badge = $order->getStatusBadge(); ?>
-                            <tr>
-                                <td><strong><?= htmlspecialchars($order->getOrderNumber()) ?></strong></td>
-                                <td><?= htmlspecialchars(substr($order->getPickupAddress(), 0, 40)) ?>...</td>
-                                <td><?= htmlspecialchars(substr($order->getDeliveryAddress(), 0, 40)) ?>...</td>
-                                <td><span class="badge badge-<?= $badge['color'] ?>"><?= $badge['label'] ?></span></td>
-                                <td><?= formatDate($order->getCreatedAt(), 'M d, Y g:i A') ?></td>
-                            </tr>
-                        <?php endforeach; ?>
-                    </tbody>
-                </table>
-            <?php endif; ?>
-        </body>
-        </html>
-        <?php
+        view('customer/orders/view', [
+            'title' => 'Order Details',
+            'order' => $order,
+            'statusHistory' => $statusHistory
+        ]);
     }
 
     /**
-     * Render create order form page
+     * Cancel an order
      */
-    private function renderCreateOrderPage(array $addresses): void
+    public function cancelOrder(string $guid): void
     {
-        $userName = $_SESSION['user_name'];
-        $flash = getFlashMessage();
-        ?>
-        <!DOCTYPE html>
-        <html>
-        <head>
-            <title>Create Order - DMS</title>
-            <style>
-                body { font-family: Arial, sans-serif; max-width: 800px; margin: 0 auto; padding: 20px; }
-                .header { background: #007bff; color: white; padding: 20px; margin: -20px -20px 20px -20px; }
-                .header h1 { margin: 0; }
-                .header p { margin: 5px 0 0 0; }
-                .nav { background: #f8f9fa; padding: 15px; margin-bottom: 20px; border-radius: 4px; }
-                .nav a { margin-right: 15px; color: #007bff; text-decoration: none; }
-                .nav a:hover { text-decoration: underline; }
-                .flash { padding: 10px; margin-bottom: 20px; border-radius: 4px; }
-                .flash.success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
-                .flash.error { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
-                .card { background: white; border: 1px solid #ddd; padding: 20px; margin-bottom: 20px; border-radius: 4px; }
-                .card h2 { margin-top: 0; color: #333; border-bottom: 2px solid #007bff; padding-bottom: 10px; }
-                .form-group { margin-bottom: 15px; }
-                label { display: block; margin-bottom: 5px; font-weight: bold; color: #333; }
-                input, select, textarea { width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box; font-family: Arial, sans-serif; }
-                textarea { min-height: 80px; }
-                button { width: 100%; padding: 12px; background: #28a745; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 16px; font-weight: bold; }
-                button:hover { background: #218838; }
-                .helper-text { font-size: 12px; color: #666; margin-top: 4px; }
-                .address-select { margin-bottom: 10px; }
-            </style>
-        </head>
-        <body>
-            <div class="header">
-                <h1>Create New Order</h1>
-                <p>Welcome, <?= htmlspecialchars($userName) ?>!</p>
-            </div>
+        requireAuth();
+        requireRole('customer');
 
-            <?php if ($flash): ?>
-                <div class="flash <?= $flash['type'] ?>">
-                    <?= $flash['message'] ?>
-                </div>
-            <?php endif; ?>
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            redirect('/orders');
+            return;
+        }
 
-            <div class="nav">
-                <a href="/dashboard">Dashboard</a>
-                <a href="/customer/orders">My Orders</a>
-                <a href="/customer/orders/create">Create Order</a>
-                <a href="/customer/addresses">My Addresses</a>
-                <a href="/logout">Logout</a>
-            </div>
+        $customerId = getCurrentUserId();
+        $order = $this->orderRepository->findByGuid($guid);
 
-            <form method="POST" action="/customer/orders/create">
-                
-                <div class="card">
-                    <h2>📍 Pickup Information</h2>
-                    
-                    <?php if (!empty($addresses)): ?>
-                    <div class="form-group">
-                        <label>Use Saved Address (Optional):</label>
-                        <select class="address-select" onchange="fillPickupAddress(this)">
-                            <option value="">-- Select Address --</option>
-                            <?php foreach ($addresses as $addr): ?>
-                                <option 
-                                    value='<?= json_encode([
-                                        'address' => $addr->getAddress(),
-                                        'lat' => $addr->getLat(),
-                                        'lng' => $addr->getLng(),
-                                        'name' => $addr->getContactName(),
-                                        'phone' => $addr->getContactPhone()
-                                    ]) ?>'>
-                                    <?= htmlspecialchars($addr->getDisplayName()) ?>
-                                </option>
-                            <?php endforeach; ?>
-                        </select>
-                    </div>
-                    <?php endif; ?>
-                    
-                    <div class="form-group">
-                        <label>Pickup Address: *</label>
-                        <input type="text" name="pickup_address" id="pickup_address" required>
-                        <div class="helper-text">Full street address for pickup</div>
-                    </div>
+        // Check if order exists and belongs to customer
+        if (!$order || $order->getCustomerId() !== $customerId) {
+            setFlash('error', 'Order not found.');
+            redirect('/orders');
+            return;
+        }
 
-                    <div class="form-group">
-                        <label>Pickup Latitude: *</label>
-                        <input type="number" step="0.000001" name="pickup_lat" id="pickup_lat" value="40.7128" required>
-                        <div class="helper-text">GPS latitude coordinate</div>
-                    </div>
+        // Check if order can be cancelled (only pending orders)
+        if (!$order->isPending()) {
+            setFlash('error', 'Only pending orders can be cancelled.');
+            redirect('/orders/view/' . $guid);
+            return;
+        }
 
-                    <div class="form-group">
-                        <label>Pickup Longitude: *</label>
-                        <input type="number" step="0.000001" name="pickup_lng" id="pickup_lng" value="-74.0060" required>
-                        <div class="helper-text">GPS longitude coordinate</div>
-                    </div>
+        try {
+            $cancelled = $this->orderRepository->updateStatus($order->getId(), 'cancelled');
 
-                    <div class="form-group">
-                        <label>Pickup Contact Name:</label>
-                        <input type="text" name="pickup_contact_name" id="pickup_contact_name">
-                    </div>
+            if ($cancelled) {
+                // Log the status change
+                $this->historyRepository->logStatusChange(
+                    $order->getId(),
+                    'cancelled',
+                    $customerId,
+                    'Order cancelled by customer'
+                );
 
-                    <div class="form-group">
-                        <label>Pickup Contact Phone:</label>
-                        <input type="tel" name="pickup_contact_phone" id="pickup_contact_phone">
-                    </div>
-                </div>
+                setFlash('success', 'Order cancelled successfully.');
+            } else {
+                setFlash('error', 'Failed to cancel order.');
+            }
+        } catch (\Exception $e) {
+            error_log("Error cancelling order: " . $e->getMessage());
+            setFlash('error', 'An error occurred. Please try again.');
+        }
 
-                <div class="card">
-                    <h2>🎯 Delivery Information</h2>
-                    
-                    <div class="form-group">
-                        <label>Delivery Address: *</label>
-                        <input type="text" name="delivery_address" required>
-                        <div class="helper-text">Full street address for delivery</div>
-                    </div>
+        redirect('/orders');
+    }
 
-                    <div class="form-group">
-                        <label>Delivery Latitude: *</label>
-                        <input type="number" step="0.000001" name="delivery_lat" value="40.7580" required>
-                        <div class="helper-text">GPS latitude coordinate</div>
-                    </div>
+    // ==================== ADDRESS METHODS ====================
 
-                    <div class="form-group">
-                        <label>Delivery Longitude: *</label>
-                        <input type="number" step="0.000001" name="delivery_lng" value="-73.9855" required>
-                        <div class="helper-text">GPS longitude coordinate</div>
-                    </div>
+    /**
+     * List all customer addresses
+     */
+    public function listAddresses(): void
+    {
+        requireAuth();
+        requireRole('customer');
 
-                    <div class="form-group">
-                        <label>Delivery Contact Name: *</label>
-                        <input type="text" name="delivery_contact_name" required>
-                    </div>
+        $userId = getCurrentUserId();
+        $addresses = $this->addressRepository->findByUserId($userId);
 
-                    <div class="form-group">
-                        <label>Delivery Contact Phone: *</label>
-                        <input type="tel" name="delivery_contact_phone" required>
-                    </div>
-                </div>
+        view('customer/addresses/list', [
+            'title' => 'My Addresses',
+            'addresses' => $addresses
+        ]);
+    }
 
-                <div class="card">
-                    <h2>📦 Package Details</h2>
-                    
-                    <div class="form-group">
-                        <label>Package Description:</label>
-                        <textarea name="package_description"></textarea>
-                        <div class="helper-text">What's being delivered?</div>
-                    </div>
+    /**
+     * Display address creation form
+     */
+    public function createAddressForm(): void
+    {
+        requireAuth();
+        requireRole('customer');
 
-                    <div class="form-group">
-                        <label>Package Weight (kg):</label>
-                        <input type="number" step="0.1" name="package_weight">
-                    </div>
+        view('customer/addresses/create', [
+            'title' => 'Add New Address'
+        ]);
+    }
 
-                    <div class="form-group">
-                        <label>Package Size:</label>
-                        <select name="package_size">
-                            <option value="">-- Select Size --</option>
-                            <option value="small">Small (fits in hand)</option>
-                            <option value="medium">Medium (shoebox size)</option>
-                            <option value="large">Large (requires two hands)</option>
-                            <option value="extra_large">Extra Large (bulky item)</option>
-                        </select>
-                    </div>
+    /**
+     * Handle address creation submission
+     */
+    public function createAddress(): void
+    {
+        requireAuth();
+        requireRole('customer');
 
-                    <div class="form-group">
-                        <label>Special Instructions:</label>
-                        <textarea name="special_instructions"></textarea>
-                        <div class="helper-text">Any special handling or delivery instructions</div>
-                    </div>
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            redirect('/addresses');
+            return;
+        }
 
-                    <div class="form-group">
-                        <label>Scheduled Pickup Time:</label>
-                        <input type="datetime-local" name="scheduled_pickup_time">
-                        <div class="helper-text">When should the package be picked up?</div>
-                    </div>
-                </div>
+        // Validate input
+        $label = sanitize($_POST['label'] ?? '');
+        $address = sanitize($_POST['address'] ?? '');
+        $contactName = sanitize($_POST['contact_name'] ?? '');
+        $contactPhone = sanitize($_POST['contact_phone'] ?? '');
+        $lat = sanitize($_POST['lat'] ?? '');
+        $lng = sanitize($_POST['lng'] ?? '');
+        $isDefault = isset($_POST['is_default']) ? 1 : 0;
 
-                <button type="submit">Create Order</button>
-            </form>
+        // Validation
+        if (empty($label) || empty($address) || empty($contactName) || empty($contactPhone)) {
+            setFlash('error', 'All fields are required.');
+            redirect('/addresses/create');
+            return;
+        }
 
-            <script>
-                function fillPickupAddress(select) {
-                    if (select.value) {
-                        const data = JSON.parse(select.value);
-                        document.getElementById('pickup_address').value = data.address;
-                        document.getElementById('pickup_lat').value = data.lat;
-                        document.getElementById('pickup_lng').value = data.lng;
-                        document.getElementById('pickup_contact_name').value = data.name || '';
-                        document.getElementById('pickup_contact_phone').value = data.phone || '';
-                    }
+        try {
+            $userId = getCurrentUserId();
+
+            // Create the address
+            $addressId = $this->addressRepository->create(
+                $userId,
+                $label,
+                $address,
+                $lat ?: null,
+                $lng ?: null,
+                $contactName,
+                $contactPhone,
+                $isDefault
+            );
+
+            if ($addressId) {
+                setFlash('success', 'Address added successfully.');
+                redirect('/addresses');
+            } else {
+                setFlash('error', 'Failed to add address. Please try again.');
+                redirect('/addresses/create');
+            }
+        } catch (\Exception $e) {
+            error_log("Error creating address: " . $e->getMessage());
+            setFlash('error', 'An error occurred. Please try again.');
+            redirect('/addresses/create');
+        }
+    }
+
+    /**
+     * Display address edit form
+     */
+    public function editAddressForm(string $guid): void
+    {
+        requireAuth();
+        requireRole('customer');
+
+        $userId = getCurrentUserId();
+        $address = $this->addressRepository->findByGuid($guid);
+
+        // Check if address exists and belongs to user
+        if (!$address || $address->getUserId() !== $userId) {
+            setFlash('error', 'Address not found.');
+            redirect('/addresses');
+            return;
+        }
+
+        view('customer/addresses/edit', [
+            'title' => 'Edit Address',
+            'address' => $address
+        ]);
+    }
+
+    /**
+     * Handle address update submission
+     */
+    public function updateAddress(string $guid): void
+    {
+        requireAuth();
+        requireRole('customer');
+
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            redirect('/addresses');
+            return;
+        }
+
+        $userId = getCurrentUserId();
+        $address = $this->addressRepository->findByGuid($guid);
+
+        // Check if address exists and belongs to user
+        if (!$address || $address->getUserId() !== $userId) {
+            setFlash('error', 'Address not found.');
+            redirect('/addresses');
+            return;
+        }
+
+        // Validate input
+        $label = sanitize($_POST['label'] ?? '');
+        $addressText = sanitize($_POST['address'] ?? '');
+        $contactName = sanitize($_POST['contact_name'] ?? '');
+        $contactPhone = sanitize($_POST['contact_phone'] ?? '');
+        $lat = sanitize($_POST['lat'] ?? '');
+        $lng = sanitize($_POST['lng'] ?? '');
+        $isDefault = isset($_POST['is_default']) ? 1 : 0;
+
+        // Validation
+        if (empty($label) || empty($addressText) || empty($contactName) || empty($contactPhone)) {
+            setFlash('error', 'All fields are required.');
+            redirect('/addresses/edit/' . $guid);
+            return;
+        }
+
+        try {
+            // Update the address
+            $updated = $this->addressRepository->update(
+                $address->getId(),
+                $label,
+                $addressText,
+                $lat ?: null,
+                $lng ?: null,
+                $contactName,
+                $contactPhone,
+                $isDefault
+            );
+
+            if ($updated) {
+                setFlash('success', 'Address updated successfully.');
+                redirect('/addresses');
+            } else {
+                setFlash('error', 'Failed to update address. Please try again.');
+                redirect('/addresses/edit/' . $guid);
+            }
+        } catch (\Exception $e) {
+            error_log("Error updating address: " . $e->getMessage());
+            setFlash('error', 'An error occurred. Please try again.');
+            redirect('/addresses/edit/' . $guid);
+        }
+    }
+
+    /**
+     * Delete an address
+     */
+    public function deleteAddress(string $guid): void
+    {
+        requireAuth();
+        requireRole('customer');
+
+        $userId = getCurrentUserId();
+        $address = $this->addressRepository->findByGuid($guid);
+
+        // Check if address exists and belongs to user
+        if (!$address || $address->getUserId() !== $userId) {
+            setFlash('error', 'Address not found.');
+            redirect('/addresses');
+            return;
+        }
+
+        try {
+            $deleted = $this->addressRepository->delete($address->getId());
+
+            if ($deleted) {
+                setFlash('success', 'Address deleted successfully.');
+            } else {
+                setFlash('error', 'Failed to delete address.');
+            }
+        } catch (\Exception $e) {
+            error_log("Error deleting address: " . $e->getMessage());
+            setFlash('error', 'An error occurred. Please try again.');
+        }
+
+        redirect('/addresses');
+    }
+
+    /**
+     * Set address as default
+     */
+    public function setDefaultAddress(string $guid): void
+    {
+        requireAuth();
+        requireRole('customer');
+
+        $userId = getCurrentUserId();
+        $address = $this->addressRepository->findByGuid($guid);
+
+        // Check if address exists and belongs to user
+        if (!$address || $address->getUserId() !== $userId) {
+            setFlash('error', 'Address not found.');
+            redirect('/addresses');
+            return;
+        }
+
+        try {
+            $success = $this->addressRepository->setAsDefault($address->getId(), $userId);
+
+            if ($success) {
+                setFlash('success', 'Default address updated.');
+            } else {
+                setFlash('error', 'Failed to set default address.');
+            }
+        } catch (\Exception $e) {
+            error_log("Error setting default address: " . $e->getMessage());
+            setFlash('error', 'An error occurred. Please try again.');
+        }
+
+        redirect('/addresses');
+    }
+
+    /**
+     * View customer profile
+     */
+    public function profile(): void
+    {
+        requireAuth();
+        requireRole('customer');
+
+        $userId = getCurrentUserId();
+        $user = $this->userRepository->findById($userId);
+
+        if (!$user) {
+            setFlash('error', 'User not found.');
+            redirect('/dashboard');
+            return;
+        }
+
+        view('customer/profile/view', [
+            'title' => 'My Profile',
+            'user' => $user
+        ]);
+    }
+
+    /**
+     * Edit customer profile
+     */
+    public function editProfile(): void
+    {
+        requireAuth();
+        requireRole('customer');
+
+        $userId = getCurrentUserId();
+        $user = $this->userRepository->findById($userId);
+
+        if (!$user) {
+            setFlash('error', 'User not found.');
+            redirect('/dashboard');
+            return;
+        }
+
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $fullName = trim($_POST['full_name'] ?? '');
+            $phone = trim($_POST['phone'] ?? '');
+            $email = trim($_POST['email'] ?? '');
+
+            // Validate
+            $errors = [];
+
+            if (empty($fullName)) {
+                $errors[] = 'Full name is required.';
+            }
+
+            if (empty($email)) {
+                $errors[] = 'Email is required.';
+            } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                $errors[] = 'Invalid email format.';
+            } else {
+                // Check if email is already taken by another user
+                $existingUser = $this->userRepository->findByEmail($email);
+                if ($existingUser && $existingUser->getId() !== $userId) {
+                    $errors[] = 'Email is already taken.';
                 }
-            </script>
-        </body>
-        </html>
-        <?php
+            }
+
+            if (!empty($errors)) {
+                foreach ($errors as $error) {
+                    setFlash('error', $error);
+                }
+            } else {
+                try {
+                    $updated = $this->userRepository->updateProfile(
+                        $userId,
+                        $fullName,
+                        $email,
+                        $phone
+                    );
+
+                    if ($updated) {
+                        setFlash('success', 'Profile updated successfully!');
+                        redirect('/profile');
+                        return;
+                    } else {
+                        setFlash('error', 'Failed to update profile.');
+                    }
+                } catch (\Exception $e) {
+                    error_log("Error updating profile: " . $e->getMessage());
+                    setFlash('error', 'An error occurred. Please try again.');
+                }
+            }
+        }
+
+        view('customer/profile/edit', [
+            'title' => 'Edit Profile',
+            'user' => $user
+        ]);
+    }
+
+    /**
+     * Change password
+     */
+    public function changePassword(): void
+    {
+        requireAuth();
+        requireRole('customer');
+
+        $userId = getCurrentUserId();
+
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $currentPassword = $_POST['current_password'] ?? '';
+            $newPassword = $_POST['new_password'] ?? '';
+            $confirmPassword = $_POST['confirm_password'] ?? '';
+
+            // Validate
+            $errors = [];
+
+            if (empty($currentPassword)) {
+                $errors[] = 'Current password is required.';
+            }
+
+            if (empty($newPassword)) {
+                $errors[] = 'New password is required.';
+            } elseif (strlen($newPassword) < 6) {
+                $errors[] = 'New password must be at least 6 characters.';
+            }
+
+            if ($newPassword !== $confirmPassword) {
+                $errors[] = 'Passwords do not match.';
+            }
+
+            if (empty($errors)) {
+                // Verify current password
+                $user = $this->userRepository->findById($userId);
+                if (!$user || !password_verify($currentPassword, $user->getPasswordHash())) {
+                    $errors[] = 'Current password is incorrect.';
+                }
+            }
+
+            if (!empty($errors)) {
+                foreach ($errors as $error) {
+                    setFlash('error', $error);
+                }
+            } else {
+                try {
+                    $passwordHash = password_hash($newPassword, PASSWORD_DEFAULT);
+                    $updated = $this->userRepository->updatePassword($userId, $passwordHash);
+
+                    if ($updated) {
+                        setFlash('success', 'Password changed successfully!');
+                        redirect('/profile');
+                        return;
+                    } else {
+                        setFlash('error', 'Failed to change password.');
+                    }
+                } catch (\Exception $e) {
+                    error_log("Error changing password: " . $e->getMessage());
+                    setFlash('error', 'An error occurred. Please try again.');
+                }
+            }
+        }
+
+        view('customer/profile/change-password', [
+            'title' => 'Change Password'
+        ]);
     }
 }

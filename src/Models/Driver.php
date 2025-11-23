@@ -7,6 +7,10 @@ class Driver
     private $id;
     private $guid;
     private $userId;
+    private $userGuid; // User's GUID for URL routing
+    private $fullName; // User's full name
+    private $email; // User's email
+    private $phone; // User's phone
     private $vehicleType;
     private $vehiclePlate;
     private $licenseNumber;
@@ -14,7 +18,6 @@ class Driver
     private $currentLocationLat;
     private $currentLocationLng;
     private $lastLocationUpdate;
-    private $rating;
     private $totalDeliveries;
     private $createdAt;
 
@@ -35,6 +38,26 @@ class Driver
     public function getUserId(): ?int
     {
         return $this->userId;
+    }
+
+    public function getUserGuid(): ?string
+    {
+        return $this->userGuid;
+    }
+
+    public function getFullName(): ?string
+    {
+        return $this->fullName;
+    }
+
+    public function getEmail(): ?string
+    {
+        return $this->email;
+    }
+
+    public function getPhone(): ?string
+    {
+        return $this->phone;
     }
 
     public function getVehicleType(): ?string
@@ -72,11 +95,6 @@ class Driver
         return $this->lastLocationUpdate;
     }
 
-    public function getRating(): ?float
-    {
-        return $this->rating;
-    }
-
     public function getTotalDeliveries(): ?int
     {
         return $this->totalDeliveries;
@@ -101,6 +119,26 @@ class Driver
     public function setUserId(int $userId): void
     {
         $this->userId = $userId;
+    }
+
+    public function setUserGuid(string $userGuid): void
+    {
+        $this->userGuid = $userGuid;
+    }
+
+    public function setFullName(string $fullName): void
+    {
+        $this->fullName = $fullName;
+    }
+
+    public function setEmail(string $email): void
+    {
+        $this->email = $email;
+    }
+
+    public function setPhone(?string $phone): void
+    {
+        $this->phone = $phone;
     }
 
     public function setVehicleType(string $vehicleType): void
@@ -138,11 +176,6 @@ class Driver
         $this->lastLocationUpdate = $lastLocationUpdate;
     }
 
-    public function setRating(float $rating): void
-    {
-        $this->rating = $rating;
-    }
-
     public function setTotalDeliveries(int $totalDeliveries): void
     {
         $this->totalDeliveries = $totalDeliveries;
@@ -170,7 +203,6 @@ class Driver
         $driver->setVehiclePlate($vehiclePlate);
         $driver->setLicenseNumber($licenseNumber);
         $driver->setAvailabilityStatus('offline');
-        $driver->setRating(0.00);
         $driver->setTotalDeliveries(0);
         return $driver;
     }
@@ -193,7 +225,23 @@ class Driver
         if (isset($data['user_id'])) {
             $driver->setUserId($data['user_id']);
         }
-        
+
+        if (isset($data['user_guid'])) {
+            $driver->setUserGuid($data['user_guid']);
+        }
+
+        if (isset($data['full_name'])) {
+            $driver->setFullName($data['full_name']);
+        }
+
+        if (isset($data['email'])) {
+            $driver->setEmail($data['email']);
+        }
+
+        if (isset($data['phone'])) {
+            $driver->setPhone($data['phone']);
+        }
+
         if (isset($data['vehicle_type'])) {
             $driver->setVehicleType($data['vehicle_type']);
         }
@@ -221,11 +269,7 @@ class Driver
         if (isset($data['last_location_update'])) {
             $driver->setLastLocationUpdate($data['last_location_update']);
         }
-        
-        if (isset($data['rating'])) {
-            $driver->setRating($data['rating']);
-        }
-        
+
         if (isset($data['total_deliveries'])) {
             $driver->setTotalDeliveries($data['total_deliveries']);
         }
@@ -283,5 +327,30 @@ class Driver
             ];
         }
         return null;
+    }
+
+    /**
+     * Get availability badge info for display
+     */
+    public function getAvailabilityBadge(): array
+    {
+        switch ($this->availabilityStatus) {
+            case 'available':
+                return [
+                    'label' => 'Available',
+                    'class' => 'badge-success'
+                ];
+            case 'busy':
+                return [
+                    'label' => 'Busy',
+                    'class' => 'badge-warning'
+                ];
+            case 'offline':
+            default:
+                return [
+                    'label' => 'Offline',
+                    'class' => 'badge-secondary'
+                ];
+        }
     }
 }

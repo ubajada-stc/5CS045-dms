@@ -2,16 +2,22 @@
 
 namespace App\Controllers;
 
+use App\Config\Database;
 use App\Models\User;
+use App\Models\Driver;
 use App\Repositories\UserRepository;
+use App\Repositories\DriverRepository;
 
 class AuthController
 {
     private $userRepository;
+    private $driverRepository;
 
     public function __construct()
     {
-        $this->userRepository = new UserRepository();
+        $db = Database::getInstance()->getConnection();
+        $this->userRepository = new UserRepository($db);
+        $this->driverRepository = new DriverRepository();
     }
 
     /**
@@ -36,10 +42,17 @@ class AuthController
         // Get form data
         $email = sanitize($_POST['email'] ?? '');
         $password = $_POST['password'] ?? '';
+        $recaptchaResponse = $_POST['g-recaptcha-response'] ?? '';
+
+        // Validate reCAPTCHA
+        if (!verifyRecaptcha($recaptchaResponse)) {
+            setFlash('error', 'Please complete the reCAPTCHA verification');
+            redirect('/login');
+        }
 
         // Validate inputs
         if (empty($email) || empty($password)) {
-            setFlashMessage('error', 'Email and password are required');
+            setFlash('error', 'Email and password are required');
             redirect('/login');
         }
 
@@ -48,13 +61,13 @@ class AuthController
 
         // Check if user exists and password is correct
         if (!$user || !password_verify($password, $user->getPasswordHash())) {
-            setFlashMessage('error', 'Invalid email or password');
+            setFlash('error', 'Invalid email or password');
             redirect('/login');
         }
 
         // Check if user is active
         if (!$user->isActive()) {
-            setFlashMessage('error', 'Your account is inactive. Please contact support.');
+            setFlash('error', 'Your account is inactive. Please contact support.');
             redirect('/login');
         }
 
@@ -65,7 +78,7 @@ class AuthController
         $_SESSION['user_name'] = $user->getFullName();
         $_SESSION['user_role'] = $user->getRole();
 
-        setFlashMessage('success', 'Welcome back, ' . $user->getFullName() . '!');
+        setFlash('success', 'Welcome back, ' . $user->getFullName() . '!');
         redirect('/dashboard');
     }
 
@@ -94,6 +107,13 @@ class AuthController
         $password = $_POST['password'] ?? '';
         $confirmPassword = $_POST['confirm_password'] ?? '';
         $role = sanitize($_POST['role'] ?? 'customer');
+        $recaptchaResponse = $_POST['g-recaptcha-response'] ?? '';
+
+        // Validate reCAPTCHA first
+        if (!verifyRecaptcha($recaptchaResponse)) {
+            setFlash('error', 'Please complete the reCAPTCHA verification');
+            redirect('/register');
+        }
 
         // Validate inputs
         $errors = [];
@@ -134,7 +154,7 @@ class AuthController
 
         // If validation fails, redirect back with errors
         if (!empty($errors)) {
-            setFlashMessage('error', implode('<br>', $errors));
+            setFlash('error', implode('<br>', $errors));
             redirect('/register');
         }
 
@@ -151,6 +171,25 @@ class AuthController
         $createdUser = $this->userRepository->create($user);
 
         if ($createdUser) {
+            // If role is driver, create driver profile with default/placeholder values
+            if ($role === 'driver') {
+                $driver = Driver::create(
+                    $createdUser->getId(),
+                    'Not specified',  // Default vehicle type
+                    'Not specified',  // Default vehicle plate
+                    'Not specified'   // Default license number
+                );
+
+                $createdDriver = $this->driverRepository->create($driver);
+
+                if (!$createdDriver) {
+                    error_log("Failed to create driver profile for user ID: " . $createdUser->getId());
+                    setFlash('error', 'Registration failed. Please contact support.');
+                    redirect('/register');
+                    return;
+                }
+            }
+
             // Auto-login after registration
             $_SESSION['user_id'] = $createdUser->getId();
             $_SESSION['user_guid'] = $createdUser->getGuid();
@@ -158,10 +197,10 @@ class AuthController
             $_SESSION['user_name'] = $createdUser->getFullName();
             $_SESSION['user_role'] = $createdUser->getRole();
 
-            setFlashMessage('success', 'Registration successful! Welcome, ' . $createdUser->getFullName());
+            setFlash('success', 'Registration successful! Welcome, ' . $createdUser->getFullName());
             redirect('/dashboard');
         } else {
-            setFlashMessage('error', 'Registration failed. Please try again.');
+            setFlash('error', 'Registration failed. Please try again.');
             redirect('/register');
         }
     }
@@ -171,10 +210,19 @@ class AuthController
      */
     public function logout(): void
     {
-        // Clear all session data
+        // Set flash message before destroying session
+        setFlash('success', 'You have been logged out successfully');
+
+        // Clear all session data except flash messages
+        $flash = $_SESSION['flash'] ?? null;
         session_destroy();
-        
-        setFlashMessage('success', 'You have been logged out successfully');
+
+        // Restart session and restore flash message
+        session_start();
+        if ($flash) {
+            $_SESSION['flash'] = $flash;
+        }
+
         redirect('/login');
     }
 
@@ -183,12 +231,15 @@ class AuthController
      */
     private function renderLoginPage(): void
     {
-        $flash = getFlashMessage();
+        // Check for flash messages
+        $successMessage = getFlash('success');
+        $errorMessage = getFlash('error');
         ?>
         <!DOCTYPE html>
         <html>
         <head>
             <title>Login - DMS</title>
+            <script src="https://www.google.com/recaptcha/api.js" async defer></script>
             <style>
                 body { font-family: Arial, sans-serif; max-width: 400px; margin: 50px auto; padding: 20px; }
                 .form-group { margin-bottom: 15px; }
@@ -201,14 +252,21 @@ class AuthController
                 .flash.error { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
                 .links { text-align: center; margin-top: 15px; }
                 .links a { color: #007bff; text-decoration: none; }
+                .recaptcha-wrapper { margin-bottom: 15px; }
             </style>
         </head>
         <body>
             <h1>Login</h1>
-            
-            <?php if ($flash): ?>
-                <div class="flash <?= $flash['type'] ?>">
-                    <?= $flash['message'] ?>
+
+            <?php if ($successMessage): ?>
+                <div class="flash success">
+                    <?= htmlspecialchars($successMessage) ?>
+                </div>
+            <?php endif; ?>
+
+            <?php if ($errorMessage): ?>
+                <div class="flash error">
+                    <?= $errorMessage ?>
                 </div>
             <?php endif; ?>
 
@@ -217,12 +275,16 @@ class AuthController
                     <label>Email:</label>
                     <input type="email" name="email" required>
                 </div>
-                
+
                 <div class="form-group">
                     <label>Password:</label>
                     <input type="password" name="password" required>
                 </div>
-                
+
+                <div class="recaptcha-wrapper">
+                    <div class="g-recaptcha" data-sitekey="<?= env('RECAPTCHA_SITE_KEY') ?>"></div>
+                </div>
+
                 <button type="submit">Login</button>
             </form>
 
@@ -240,12 +302,15 @@ class AuthController
      */
     private function renderRegisterPage(): void
     {
-        $flash = getFlashMessage();
+        // Check for flash messages
+        $successMessage = getFlash('success');
+        $errorMessage = getFlash('error');
         ?>
         <!DOCTYPE html>
         <html>
         <head>
             <title>Register - DMS</title>
+            <script src="https://www.google.com/recaptcha/api.js" async defer></script>
             <style>
                 body { font-family: Arial, sans-serif; max-width: 400px; margin: 50px auto; padding: 20px; }
                 .form-group { margin-bottom: 15px; }
@@ -258,14 +323,21 @@ class AuthController
                 .flash.error { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
                 .links { text-align: center; margin-top: 15px; }
                 .links a { color: #007bff; text-decoration: none; }
+                .recaptcha-wrapper { margin-bottom: 15px; }
             </style>
         </head>
         <body>
             <h1>Register</h1>
-            
-            <?php if ($flash): ?>
-                <div class="flash <?= $flash['type'] ?>">
-                    <?= $flash['message'] ?>
+
+            <?php if ($successMessage): ?>
+                <div class="flash success">
+                    <?= htmlspecialchars($successMessage) ?>
+                </div>
+            <?php endif; ?>
+
+            <?php if ($errorMessage): ?>
+                <div class="flash error">
+                    <?= $errorMessage ?>
                 </div>
             <?php endif; ?>
 
@@ -303,7 +375,11 @@ class AuthController
                     <label>Confirm Password:</label>
                     <input type="password" name="confirm_password" required minlength="8">
                 </div>
-                
+
+                <div class="recaptcha-wrapper">
+                    <div class="g-recaptcha" data-sitekey="<?= env('RECAPTCHA_SITE_KEY') ?>"></div>
+                </div>
+
                 <button type="submit">Register</button>
             </form>
 

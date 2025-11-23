@@ -224,4 +224,52 @@ class UserRepository
             return false;
         }
     }
+
+    /**
+     * Update user profile
+     */
+    public function updateProfile(int $userId, string $fullName, string $email, ?string $phone = null): bool
+    {
+        $sql = "UPDATE users
+                SET full_name = :full_name,
+                    email = :email,
+                    phone = :phone,
+                    updated_at = NOW()
+                WHERE id = :user_id";
+
+        try {
+            $stmt = $this->db->prepare($sql);
+            return $stmt->execute([
+                ':full_name' => $fullName,
+                ':email' => $email,
+                ':phone' => $phone,
+                ':user_id' => $userId
+            ]);
+        } catch (\PDOException $e) {
+            error_log("Error updating profile: " . $e->getMessage());
+            return false;
+        }
+    }
+
+    /**
+     * Update user password
+     */
+    public function updatePassword(int $userId, string $passwordHash): bool
+    {
+        $sql = "UPDATE users
+                SET password_hash = :password_hash,
+                    updated_at = NOW()
+                WHERE id = :user_id";
+
+        try {
+            $stmt = $this->db->prepare($sql);
+            return $stmt->execute([
+                ':password_hash' => $passwordHash,
+                ':user_id' => $userId
+            ]);
+        } catch (\PDOException $e) {
+            error_log("Error updating password: " . $e->getMessage());
+            return false;
+        }
+    }
 }
