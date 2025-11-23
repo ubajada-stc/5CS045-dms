@@ -73,6 +73,9 @@ class TwigService
             'info' => hasFlash('info') ? getFlash('info') : null,
             'warning' => hasFlash('warning') ? getFlash('warning') : null,
         ]);
+
+        // Add POST data for forms
+        self::$twig->addGlobal('_post', $_POST);
     }
 
     /**
