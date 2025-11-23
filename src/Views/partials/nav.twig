@@ -1,0 +1,25 @@
+<nav class="main-nav">
+    <ul>
+        <li><a href="{{ url('dashboard') }}">Dashboard</a></li>
+
+        {% if current_user.role == 'customer' %}
+            <li><a href="{{ url('orders') }}">My Orders</a></li>
+            <li><a href="{{ url('addresses') }}">My Addresses</a></li>
+        {% endif %}
+
+        {% if current_user.role == 'driver' %}
+            <li><a href="{{ url('deliveries') }}">My Deliveries</a></li>
+            <li><a href="{{ url('availability') }}">Availability</a></li>
+        {% endif %}
+
+        {% if current_user.role == 'dispatcher' %}
+            <li><a href="{{ url('dispatcher/orders/pending') }}">Pending Orders</a></li>
+            <li><a href="{{ url('dispatcher/orders') }}">All Orders</a></li>
+            <li><a href="{{ url('dispatcher/drivers') }}">Drivers</a></li>
+            <li><a href="{{ url('dispatcher/customers') }}">Customers</a></li>
+        {% endif %}
+
+        <li><a href="{{ url('profile') }}">Profile</a></li>
+        <li><a href="{{ url('logout') }}">Logout</a></li>
+    </ul>
+</nav>

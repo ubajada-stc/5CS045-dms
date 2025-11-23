@@ -1,0 +1,199 @@
+{% extends 'layouts/base.twig' %}
+
+{% block title %}Drivers - {{ app_name }}{% endblock %}
+
+{% block content %}
+<!-- ✅ RENDERED WITH TWIG -->
+<div class="page-header">
+    <h1>Drivers</h1>
+    <a href="{{ url('dispatcher/drivers/create') }}" class="btn btn-primary">Add New Driver</a>
+</div>
+
+<div class="card">
+    {% if drivers is empty %}
+        <div class="empty-state">
+            <p>No drivers found.</p>
+            <a href="{{ url('dispatcher/drivers/create') }}" class="btn btn-primary">Add First Driver</a>
+        </div>
+    {% else %}
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Vehicle</th>
+                        <th>Status</th>
+                        <th>Deliveries</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for driver in drivers %}
+                        <tr>
+                            <td>
+                                <strong>{{ driver.getFullName()|e }}</strong>
+                            </td>
+                            <td>{{ driver.getEmail()|e }}</td>
+                            <td>{{ driver.getPhone() ? driver.getPhone()|e : '-' }}</td>
+                            <td>
+                                {{ driver.getVehicleType() ?: 'Not set'|e }}
+                                {% if driver.getVehiclePlate() %}
+                                    <br><small class="text-muted">{{ driver.getVehiclePlate()|e }}</small>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% set badge = driver.getAvailabilityBadge() %}
+                                <span class="badge {{ badge.class }}">
+                                    {{ badge.label }}
+                                </span>
+                            </td>
+                            <td>
+                                {{ driver.getTotalDeliveries() }}
+                            </td>
+                            <td class="actions">
+                                <a href="{{ url('dispatcher/drivers/view/' ~ driver.getUserGuid()) }}" class="btn btn-sm btn-secondary">View</a>
+                                <a href="{{ url('dispatcher/drivers/edit/' ~ driver.getUserGuid()) }}" class="btn btn-sm btn-primary">Edit</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block stylesheets %}
+<style>
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+}
+
+.page-header h1 {
+    margin: 0;
+    font-size: 28px;
+    color: #333;
+}
+
+.card {
+    background: white;
+    border-radius: 8px;
+    padding: 25px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.empty-state {
+    text-align: center;
+    padding: 60px 20px;
+}
+
+.empty-state p {
+    color: #666;
+    font-size: 18px;
+    margin-bottom: 20px;
+}
+
+.table-responsive {
+    overflow-x: auto;
+}
+
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+}
+
+.data-table th,
+.data-table td {
+    padding: 12px;
+    text-align: left;
+    border-bottom: 1px solid #e0e0e0;
+}
+
+.data-table th {
+    background-color: #f8f9fa;
+    font-weight: 600;
+    color: #333;
+}
+
+.data-table tbody tr:hover {
+    background-color: #f8f9fa;
+}
+
+.data-table td.actions {
+    white-space: nowrap;
+}
+
+.data-table td.actions .btn {
+    margin-right: 5px;
+}
+
+.badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.badge-success {
+    background-color: #28a745;
+    color: white;
+}
+
+.badge-warning {
+    background-color: #ffc107;
+    color: #000;
+}
+
+.badge-secondary {
+    background-color: #6c757d;
+    color: white;
+}
+
+.text-muted {
+    color: #6c757d;
+    font-size: 11px;
+}
+
+.btn {
+    display: inline-block;
+    padding: 8px 16px;
+    border: none;
+    border-radius: 4px;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.btn-primary {
+    background-color: #007bff;
+    color: white;
+}
+
+.btn-primary:hover {
+    background-color: #0056b3;
+}
+
+.btn-secondary {
+    background-color: #6c757d;
+    color: white;
+}
+
+.btn-secondary:hover {
+    background-color: #545b62;
+}
+
+.btn-sm {
+    padding: 6px 12px;
+    font-size: 13px;
+}
+</style>
+{% endblock %}

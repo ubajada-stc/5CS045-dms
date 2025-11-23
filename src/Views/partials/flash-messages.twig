@@ -1,0 +1,23 @@
+{% if flash.success %}
+    <div class="alert alert-success">
+        {{ flash.success }}
+    </div>
+{% endif %}
+
+{% if flash.error %}
+    <div class="alert alert-error">
+        {{ flash.error }}
+    </div>
+{% endif %}
+
+{% if flash.info %}
+    <div class="alert alert-info">
+        {{ flash.info }}
+    </div>
+{% endif %}
+
+{% if flash.warning %}
+    <div class="alert alert-warning">
+        {{ flash.warning }}
+    </div>
+{% endif %}

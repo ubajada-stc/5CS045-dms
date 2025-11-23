@@ -1,0 +1,13 @@
+<header class="main-header">
+    <div class="container">
+        <div class="header-content">
+            <h1 class="logo">
+                <a href="{{ url('/') }}">{{ app_name }}</a>
+            </h1>
+
+            {% if current_user is defined %}
+                {% include 'partials/nav.twig' %}
+            {% endif %}
+        </div>
+    </div>
+</header>

@@ -106,17 +106,28 @@ function dd($var): void
 
 function view(string $viewPath, array $data = []): void
 {
+    // Check if Twig template exists first
+    $twigPath = $viewPath . '.twig';
+    $twigFullPath = __DIR__ . '/../Views/' . $twigPath;
+
+    if (file_exists($twigFullPath)) {
+        // Use Twig rendering
+        \App\Services\TwigService::display($twigPath, $data);
+        return;
+    }
+
+    // Fall back to PHP templates
     // Extract data array to variables
     extract($data);
-    
+
     // Build full path
     $filePath = __DIR__ . '/../Views/' . $viewPath . '.php';
-    
+
     // Check if view exists
     if (!file_exists($filePath)) {
         throw new Exception("View not found: {$viewPath}");
     }
-    
+
     // Include the view
     require $filePath;
 }
