@@ -1,0 +1,499 @@
+{% extends 'layouts/base.twig' %}
+
+{% block title %}Add New Address - {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Add New Address</h1>
+    <a href="{{ url('addresses') }}" class="btn btn-secondary">Back to Addresses</a>
+</div>
+
+<div class="card">
+    <form method="POST" action="{{ url('addresses/create') }}">
+        <div class="form-group">
+            <label for="label">Address Label *</label>
+            <input
+                type="text"
+                id="label"
+                name="label"
+                class="form-control"
+                placeholder="e.g., Home, Office, Warehouse"
+                value="{{ _post.label ?? '' }}"
+                required
+            >
+            <small>Give this address a memorable name</small>
+        </div>
+
+        <div class="form-group">
+            <label for="address">Full Address *</label>
+            <textarea
+                id="address"
+                name="address"
+                class="form-control"
+                rows="3"
+                placeholder="Enter full street address"
+                required
+            >{{ _post.address ?? '' }}</textarea>
+        </div>
+
+        <div class="form-group">
+            <label>Location Picker (Optional)</label>
+            <button type="button" class="btn btn-secondary" id="pickLocationBtn">Pick Location on Map</button>
+            <small>Click to select coordinates using Google Maps</small>
+            <div id="geolocationStatus" style="margin-top: 10px; padding: 10px; border-radius: 4px; display: none;"></div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="lat">Latitude (Optional)</label>
+                <input
+                    type="text"
+                    id="lat"
+                    name="lat"
+                    class="form-control"
+                    placeholder="e.g., 40.7128"
+                    value="{{ _post.lat ?? '' }}"
+                    readonly
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="lng">Longitude (Optional)</label>
+                <input
+                    type="text"
+                    id="lng"
+                    name="lng"
+                    class="form-control"
+                    placeholder="e.g., -74.0060"
+                    value="{{ _post.lng ?? '' }}"
+                    readonly
+                >
+            </div>
+        </div>
+
+        <!-- Map Modal -->
+        <div id="mapModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 1000;">
+            <div style="position: relative; width: 90%; max-width: 800px; height: 80%; margin: 2% auto; background: white; border-radius: 8px; padding: 20px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                    <h3 style="margin: 0;">Pick Location on Map</h3>
+                    <div>
+                        <button type="button" id="useMyLocationBtn" style="background: #28a745; color: white; border: none; padding: 8px 15px; border-radius: 4px; cursor: pointer; margin-right: 10px;">Use My Location</button>
+                        <button type="button" id="closeMapBtn" style="background: #dc3545; color: white; border: none; padding: 8px 15px; border-radius: 4px; cursor: pointer;">Close</button>
+                    </div>
+                </div>
+                <div id="map" style="width: 100%; height: calc(100% - 100px); border-radius: 4px;"></div>
+                <div style="margin-top: 15px; text-align: right;">
+                    <button type="button" id="confirmLocationBtn" class="btn btn-primary">Confirm Location</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="contact_name">Contact Name *</label>
+            <input
+                type="text"
+                id="contact_name"
+                name="contact_name"
+                class="form-control"
+                placeholder="Name of person at this address"
+                value="{{ _post.contact_name ?? '' }}"
+                required
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="contact_phone">Contact Phone *</label>
+            <input
+                type="tel"
+                id="contact_phone"
+                name="contact_phone"
+                class="form-control"
+                placeholder="e.g., +1234567890"
+                value="{{ _post.contact_phone ?? '' }}"
+                required
+            >
+        </div>
+
+        <div class="form-group">
+            <label class="checkbox-label">
+                <input
+                    type="checkbox"
+                    name="is_default"
+                    value="1"
+                    {% if _post.is_default is defined %}checked{% endif %}
+                >
+                Set as default address
+            </label>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Save Address</button>
+            <a href="{{ url('addresses') }}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block stylesheets %}
+<style>
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+}
+
+.page-header h1 {
+    margin: 0;
+    font-size: 28px;
+    color: #333;
+}
+
+.card {
+    background: white;
+    border-radius: 8px;
+    padding: 30px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+    color: #333;
+    font-size: 14px;
+}
+
+.form-control {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #dee2e6;
+    border-radius: 4px;
+    font-size: 14px;
+    font-family: inherit;
+}
+
+.form-control:focus {
+    outline: none;
+    border-color: #007bff;
+    box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
+}
+
+.form-group small {
+    display: block;
+    margin-top: 5px;
+    color: #6c757d;
+    font-size: 13px;
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+}
+
+.checkbox-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: normal;
+    cursor: pointer;
+}
+
+.checkbox-label input[type="checkbox"] {
+    width: auto;
+    cursor: pointer;
+}
+
+.form-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 30px;
+    padding-top: 20px;
+    border-top: 2px solid #e0e0e0;
+}
+
+.btn {
+    display: inline-block;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 4px;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.btn-primary {
+    background-color: #007bff;
+    color: white;
+}
+
+.btn-primary:hover {
+    background-color: #0056b3;
+}
+
+.btn-secondary {
+    background-color: #6c757d;
+    color: white;
+}
+
+.btn-secondary:hover {
+    background-color: #545b62;
+}
+
+@media (max-width: 768px) {
+    .page-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 15px;
+    }
+
+    .form-row {
+        grid-template-columns: 1fr;
+    }
+
+    .form-actions {
+        flex-direction: column;
+    }
+}
+</style>
+{% endblock %}
+
+{% block javascripts %}
+<script async defer src="https://maps.googleapis.com/maps/api/js?key={{ env('GOOGLE_MAPS_API_KEY') }}&loading=async&callback=initGoogleMaps"></script>
+<script>
+let map;
+let marker;
+let currentLocationMarker;
+let selectedLocation = null;
+let mapsLoaded = false;
+
+window.initGoogleMaps = function() {
+    mapsLoaded = true;
+    console.log('Google Maps API loaded successfully');
+};
+
+function getUserLocation() {
+    if (!navigator.geolocation) {
+        showGeolocationStatus('Geolocation is not supported by your browser', 'error');
+        return;
+    }
+
+    showGeolocationStatus('Getting your location...', 'info');
+
+    navigator.geolocation.getCurrentPosition(
+        function(position) {
+            const userLocation = {
+                lat: position.coords.latitude,
+                lng: position.coords.longitude
+            };
+
+            showGeolocationStatus('Location found!', 'success');
+
+            if (map) {
+                map.setCenter(userLocation);
+                map.setZoom(15);
+
+                if (currentLocationMarker) {
+                    currentLocationMarker.setMap(null);
+                }
+
+                currentLocationMarker = new google.maps.Marker({
+                    position: userLocation,
+                    map: map,
+                    icon: {
+                        path: google.maps.SymbolPath.CIRCLE,
+                        scale: 8,
+                        fillColor: '#4285F4',
+                        fillOpacity: 1,
+                        strokeColor: '#ffffff',
+                        strokeWeight: 2
+                    },
+                    title: 'Your current location'
+                });
+            }
+
+            setTimeout(() => {
+                const statusEl = document.getElementById('geolocationStatus');
+                if (statusEl) statusEl.style.display = 'none';
+            }, 3000);
+        },
+        function(error) {
+            let errorMessage = 'Unable to retrieve your location. ';
+            switch(error.code) {
+                case error.PERMISSION_DENIED:
+                    errorMessage += 'Permission denied. Please enable location access.';
+                    break;
+                case error.POSITION_UNAVAILABLE:
+                    errorMessage += 'Location information unavailable.';
+                    break;
+                case error.TIMEOUT:
+                    errorMessage += 'Location request timed out.';
+                    break;
+                default:
+                    errorMessage += 'An unknown error occurred.';
+            }
+            showGeolocationStatus(errorMessage, 'error');
+        },
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+    );
+}
+
+function showGeolocationStatus(message, type) {
+    const statusEl = document.getElementById('geolocationStatus');
+    if (!statusEl) return;
+
+    statusEl.textContent = message;
+    statusEl.style.display = 'block';
+
+    if (type === 'error') {
+        statusEl.style.backgroundColor = '#f8d7da';
+        statusEl.style.color = '#721c24';
+        statusEl.style.border = '1px solid #f5c6cb';
+    } else if (type === 'success') {
+        statusEl.style.backgroundColor = '#d4edda';
+        statusEl.style.color = '#155724';
+        statusEl.style.border = '1px solid #c3e6cb';
+    } else {
+        statusEl.style.backgroundColor = '#d1ecf1';
+        statusEl.style.color = '#0c5460';
+        statusEl.style.border = '1px solid #bee5eb';
+    }
+}
+
+function initMap() {
+    const defaultLocation = { lat: 36.04498357617492, lng: 14.23891147637663 };
+
+    if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+            function(position) {
+                const userLocation = {
+                    lat: position.coords.latitude,
+                    lng: position.coords.longitude
+                };
+
+                map = new google.maps.Map(document.getElementById('map'), {
+                    center: userLocation,
+                    zoom: 15,
+                    mapTypeControl: true,
+                    streetViewControl: false
+                });
+
+                map.addListener('click', function(event) {
+                    placeMarker(event.latLng);
+                });
+
+                new google.maps.Marker({
+                    position: userLocation,
+                    map: map,
+                    icon: {
+                        path: google.maps.SymbolPath.CIRCLE,
+                        scale: 8,
+                        fillColor: '#4285F4',
+                        fillOpacity: 1,
+                        strokeColor: '#ffffff',
+                        strokeWeight: 2
+                    },
+                    title: 'Your current location'
+                });
+            },
+            function(error) {
+                console.log('Geolocation unavailable, using default location');
+                map = new google.maps.Map(document.getElementById('map'), {
+                    center: defaultLocation,
+                    zoom: 13,
+                    mapTypeControl: true,
+                    streetViewControl: false
+                });
+
+                map.addListener('click', function(event) {
+                    placeMarker(event.latLng);
+                });
+            },
+            { enableHighAccuracy: true, timeout: 5000, maximumAge: 0 }
+        );
+    } else {
+        map = new google.maps.Map(document.getElementById('map'), {
+            center: defaultLocation,
+            zoom: 13,
+            mapTypeControl: true,
+            streetViewControl: false
+        });
+
+        map.addListener('click', function(event) {
+            placeMarker(event.latLng);
+        });
+    }
+}
+
+function placeMarker(location) {
+    if (marker) {
+        marker.setPosition(location);
+    } else {
+        marker = new google.maps.Marker({
+            position: location,
+            map: map,
+            draggable: true
+        });
+
+        marker.addListener('dragend', function(event) {
+            selectedLocation = {
+                lat: event.latLng.lat(),
+                lng: event.latLng.lng()
+            };
+        });
+    }
+
+    selectedLocation = {
+        lat: location.lat(),
+        lng: location.lng()
+    };
+}
+
+document.getElementById('pickLocationBtn').addEventListener('click', function() {
+    document.getElementById('mapModal').style.display = 'block';
+
+    if (!map && mapsLoaded) {
+        initMap();
+    } else if (!mapsLoaded) {
+        console.log('Waiting for Google Maps to load...');
+        const checkMaps = setInterval(() => {
+            if (mapsLoaded) {
+                clearInterval(checkMaps);
+                initMap();
+            }
+        }, 100);
+    }
+});
+
+document.getElementById('closeMapBtn').addEventListener('click', function() {
+    document.getElementById('mapModal').style.display = 'none';
+});
+
+document.getElementById('useMyLocationBtn').addEventListener('click', function() {
+    getUserLocation();
+});
+
+document.getElementById('confirmLocationBtn').addEventListener('click', function() {
+    if (selectedLocation) {
+        document.getElementById('lat').value = selectedLocation.lat.toFixed(8);
+        document.getElementById('lng').value = selectedLocation.lng.toFixed(8);
+        document.getElementById('mapModal').style.display = 'none';
+    } else {
+        alert('Please click on the map to select a location first.');
+    }
+});
+
+document.getElementById('mapModal').addEventListener('click', function(event) {
+    if (event.target === this) {
+        this.style.display = 'none';
+    }
+});
+</script>
+{% endblock %}

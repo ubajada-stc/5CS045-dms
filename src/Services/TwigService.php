@@ -95,6 +95,12 @@ class TwigService
         });
         self::$twig->addFunction($assetFunction);
 
+        // Add env function for accessing environment variables
+        $envFunction = new \Twig\TwigFunction('env', function ($key, $default = null) {
+            return env($key, $default);
+        });
+        self::$twig->addFunction($envFunction);
+
         // Add custom filter for date formatting
         $dateFilter = new \Twig\TwigFilter('format_date', function ($date, $format = 'M d, Y') {
             if (!$date) return '';
