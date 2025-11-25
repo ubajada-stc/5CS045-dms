@@ -1,0 +1,252 @@
+{% extends 'layouts/base.twig' %}
+
+{% block title %}My Deliveries - {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>My Deliveries</h1>
+    <a href="{{ url('dashboard') }}" class="btn btn-secondary">Back to Dashboard</a>
+</div>
+
+{% if deliveries is empty %}
+    <div class="card text-center">
+        <div class="empty-state">
+            <h2>No deliveries assigned</h2>
+            <p>You don't have any deliveries assigned yet.</p>
+            <a href="{{ url('dashboard') }}" class="btn btn-primary mt-2">Back to Dashboard</a>
+        </div>
+    </div>
+{% else %}
+    <div class="card">
+        <table class="deliveries-table">
+            <thead>
+                <tr>
+                    <th>Order Number</th>
+                    <th>Pickup</th>
+                    <th>Delivery</th>
+                    <th>Status</th>
+                    <th>Created</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for delivery in deliveries %}
+                    <tr>
+                        <td><strong>{{ delivery.getOrderNumber()|e }}</strong></td>
+                        <td>
+                            <div class="address-preview">
+                                {{ delivery.getPickupAddress()|slice(0, 40)|e }}
+                                {% if delivery.getPickupAddress()|length > 40 %}...{% endif %}
+                            </div>
+                        </td>
+                        <td>
+                            <div class="address-preview">
+                                {{ delivery.getDeliveryAddress()|slice(0, 40)|e }}
+                                {% if delivery.getDeliveryAddress()|length > 40 %}...{% endif %}
+                            </div>
+                        </td>
+                        <td>
+                            {% set statusClass = 'badge-secondary' %}
+                            {% set statusLabel = delivery.getStatus()|capitalize %}
+
+                            {% if delivery.getStatus() == 'assigned' %}
+                                {% set statusClass = 'badge-info' %}
+                            {% elseif delivery.getStatus() == 'picked_up' %}
+                                {% set statusClass = 'badge-primary' %}
+                                {% set statusLabel = 'Picked Up' %}
+                            {% elseif delivery.getStatus() == 'in_transit' %}
+                                {% set statusClass = 'badge-warning' %}
+                                {% set statusLabel = 'In Transit' %}
+                            {% elseif delivery.getStatus() == 'delivered' %}
+                                {% set statusClass = 'badge-success' %}
+                            {% endif %}
+
+                            <span class="badge {{ statusClass }}">
+                                {{ statusLabel }}
+                            </span>
+                        </td>
+                        <td>
+                            {{ delivery.getCreatedAt()|format_datetime('M d, Y g:i A') }}
+                        </td>
+                        <td>
+                            <a href="{{ url('deliveries/view/' ~ delivery.getGuid()) }}" class="btn btn-sm btn-primary">View</a>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endif %}
+{% endblock %}
+
+{% block stylesheets %}
+<style>
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+}
+
+.page-header h1 {
+    margin: 0;
+    font-size: 28px;
+    color: #333;
+}
+
+.card {
+    background: white;
+    border-radius: 8px;
+    padding: 25px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.card.text-center {
+    text-align: center;
+}
+
+.empty-state {
+    padding: 60px 20px;
+}
+
+.empty-state h2 {
+    margin: 0 0 15px 0;
+    font-size: 24px;
+    color: #333;
+}
+
+.empty-state p {
+    margin-bottom: 20px;
+    color: #666;
+}
+
+.deliveries-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.deliveries-table th {
+    text-align: left;
+    font-weight: 600;
+    padding: 12px;
+    background: #f8f9fa;
+    border-bottom: 2px solid #dee2e6;
+    font-size: 14px;
+}
+
+.deliveries-table td {
+    padding: 12px;
+    border-bottom: 1px solid #dee2e6;
+    vertical-align: middle;
+}
+
+.deliveries-table tr:last-child td {
+    border-bottom: none;
+}
+
+.deliveries-table tr:hover {
+    background-color: #f8f9fa;
+}
+
+.address-preview {
+    max-width: 200px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 13px;
+}
+
+.badge {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.badge-info {
+    background-color: #17a2b8;
+    color: white;
+}
+
+.badge-primary {
+    background-color: #007bff;
+    color: white;
+}
+
+.badge-warning {
+    background-color: #ffc107;
+    color: #000;
+}
+
+.badge-success {
+    background-color: #28a745;
+    color: white;
+}
+
+.badge-secondary {
+    background-color: #6c757d;
+    color: white;
+}
+
+.btn {
+    display: inline-block;
+    padding: 8px 16px;
+    border: none;
+    border-radius: 4px;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.btn-primary {
+    background-color: #007bff;
+    color: white;
+}
+
+.btn-primary:hover {
+    background-color: #0056b3;
+}
+
+.btn-secondary {
+    background-color: #6c757d;
+    color: white;
+}
+
+.btn-secondary:hover {
+    background-color: #545b62;
+}
+
+.btn-sm {
+    padding: 6px 12px;
+    font-size: 13px;
+}
+
+.mt-2 {
+    margin-top: 20px;
+}
+
+@media (max-width: 768px) {
+    .page-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 15px;
+    }
+
+    .deliveries-table {
+        font-size: 12px;
+    }
+
+    .deliveries-table th,
+    .deliveries-table td {
+        padding: 8px;
+    }
+
+    .address-preview {
+        max-width: 120px;
+    }
+}
+</style>
+{% endblock %}

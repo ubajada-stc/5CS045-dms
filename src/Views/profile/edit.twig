@@ -1,0 +1,217 @@
+{% extends 'layouts/base.twig' %}
+
+{% block title %}Edit Profile - {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Edit Profile</h1>
+    <a href="{{ url('profile') }}" class="btn btn-secondary">Back to Profile</a>
+</div>
+
+<div class="profile-container">
+    <div class="card">
+        <h2>Update Your Information</h2>
+        <form method="POST" action="{{ url('profile/edit') }}">
+            <div class="form-group">
+                <label for="full_name">Full Name *</label>
+                <input
+                    type="text"
+                    id="full_name"
+                    name="full_name"
+                    placeholder="Enter your full name"
+                    value="{{ _post.full_name|default(user.getFullName())|e }}"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email Address *</label>
+                <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    placeholder="Enter your email"
+                    value="{{ _post.email|default(user.getEmail())|e }}"
+                    required
+                >
+                <small>This will be your login email</small>
+            </div>
+
+            <div class="form-group">
+                <label for="phone">Phone Number</label>
+                <input
+                    type="tel"
+                    id="phone"
+                    name="phone"
+                    placeholder="e.g., +1234567890"
+                    value="{{ _post.phone|default(user.getPhone())|e|default('') }}"
+                >
+                <small>Optional - for contact purposes</small>
+            </div>
+
+            {% if role == 'driver' and driver %}
+            <h3 style="margin-top: 30px; margin-bottom: 20px; color: #333;">Vehicle Information</h3>
+
+            <div class="form-group">
+                <label for="vehicle_type">Vehicle Type *</label>
+                <input
+                    type="text"
+                    id="vehicle_type"
+                    name="vehicle_type"
+                    placeholder="e.g., Van, Truck, Motorcycle"
+                    value="{{ _post.vehicle_type|default(driver.getVehicleType())|e }}"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="vehicle_plate">Vehicle Plate Number *</label>
+                <input
+                    type="text"
+                    id="vehicle_plate"
+                    name="vehicle_plate"
+                    placeholder="e.g., ABC-1234"
+                    value="{{ _post.vehicle_plate|default(driver.getVehiclePlate())|e }}"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="license_number">Driver License Number *</label>
+                <input
+                    type="text"
+                    id="license_number"
+                    name="license_number"
+                    placeholder="Enter your license number"
+                    value="{{ _post.license_number|default(driver.getLicenseNumber())|e }}"
+                    required
+                >
+            </div>
+            {% endif %}
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Save Changes</button>
+                <a href="{{ url('profile') }}" class="btn btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block stylesheets %}
+<style>
+.profile-container {
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+}
+
+.page-header h1 {
+    margin: 0;
+    font-size: 28px;
+    color: #333;
+}
+
+.card {
+    background: white;
+    border-radius: 8px;
+    padding: 25px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.card h2 {
+    margin-top: 0;
+    margin-bottom: 20px;
+    color: #333;
+    border-bottom: 2px solid #e0e0e0;
+    padding-bottom: 10px;
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: #333;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 14px;
+    font-family: inherit;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+    outline: none;
+    border-color: #007bff;
+    box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
+}
+
+.form-group small {
+    display: block;
+    margin-top: 5px;
+    color: #666;
+    font-size: 13px;
+}
+
+.form-actions {
+    margin-top: 30px;
+    display: flex;
+    gap: 10px;
+}
+
+.btn {
+    display: inline-block;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 4px;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.btn-primary {
+    background-color: #007bff;
+    color: white;
+}
+
+.btn-primary:hover {
+    background-color: #0056b3;
+}
+
+.btn-secondary {
+    background-color: #6c757d;
+    color: white;
+}
+
+.btn-secondary:hover {
+    background-color: #545b62;
+}
+
+@media (max-width: 768px) {
+    .page-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 15px;
+    }
+}
+</style>
+{% endblock %}

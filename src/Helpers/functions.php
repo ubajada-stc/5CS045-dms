@@ -106,7 +106,7 @@ function dd($var): void
 
 function view(string $viewPath, array $data = []): void
 {
-    // Check if Twig template exists first
+    // FORCE TWIG - For testing to ensure all .twig files exist
     $twigPath = $viewPath . '.twig';
     $twigFullPath = __DIR__ . '/../Views/' . $twigPath;
 
@@ -116,20 +116,24 @@ function view(string $viewPath, array $data = []): void
         return;
     }
 
-    // Fall back to PHP templates
-    // Extract data array to variables
-    extract($data);
+    // If Twig file doesn't exist, throw error to catch missing conversions
+    throw new Exception("Twig template not found: {$twigPath}");
 
-    // Build full path
-    $filePath = __DIR__ . '/../Views/' . $viewPath . '.php';
+    // COMMENTED OUT - PHP fallback disabled for testing
+    // // Fall back to PHP templates
+    // // Extract data array to variables
+    // extract($data);
 
-    // Check if view exists
-    if (!file_exists($filePath)) {
-        throw new Exception("View not found: {$viewPath}");
-    }
+    // // Build full path
+    // $filePath = __DIR__ . '/../Views/' . $viewPath . '.php';
 
-    // Include the view
-    require $filePath;
+    // // Check if view exists
+    // if (!file_exists($filePath)) {
+    //     throw new Exception("View not found: {$viewPath}");
+    // }
+
+    // // Include the view
+    // require $filePath;
 }
 
 /**
