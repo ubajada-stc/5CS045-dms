@@ -1,0 +1,276 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Custom component classes */
+@layer components {
+  /* Card styles */
+  .card {
+    @apply bg-white rounded-lg shadow-card p-6 mb-5;
+  }
+
+  .card-header {
+    @apply flex justify-between items-center mb-6 pb-4 border-b-2 border-primary-500;
+  }
+
+  /* Button styles */
+  .btn {
+    @apply inline-block px-5 py-2.5 rounded font-semibold text-sm transition-colors duration-200 cursor-pointer no-underline;
+  }
+
+  .btn-primary {
+    @apply bg-primary-500 text-white hover:bg-primary-600;
+  }
+
+  .btn-secondary {
+    @apply bg-gray-600 text-white hover:bg-gray-700;
+  }
+
+  .btn-success {
+    @apply bg-success-500 text-white hover:bg-success-600;
+  }
+
+  .btn-danger {
+    @apply bg-danger-500 text-white hover:bg-danger-600;
+  }
+
+  .btn-warning {
+    @apply bg-warning-500 text-gray-900 hover:bg-warning-600;
+  }
+
+  .btn-info {
+    @apply bg-info-500 text-white hover:bg-info-600;
+  }
+
+  .btn-sm {
+    @apply px-3 py-1.5 text-xs;
+  }
+
+  .btn-lg {
+    @apply px-8 py-4 text-lg;
+  }
+
+  /* Badge styles */
+  .badge {
+    @apply inline-block px-3 py-1.5 rounded text-sm font-semibold;
+  }
+
+  .badge-primary {
+    @apply bg-primary-500 text-white;
+  }
+
+  .badge-success {
+    @apply bg-success-500 text-white;
+  }
+
+  .badge-danger {
+    @apply bg-danger-500 text-white;
+  }
+
+  .badge-warning {
+    @apply bg-warning-500 text-gray-900;
+  }
+
+  .badge-info {
+    @apply bg-info-500 text-white;
+  }
+
+  .badge-secondary {
+    @apply bg-gray-600 text-white;
+  }
+
+  /* Form styles */
+  .form-group {
+    @apply mb-5;
+  }
+
+  .form-label {
+    @apply block font-semibold mb-2 text-gray-700;
+  }
+
+  .form-control {
+    @apply w-full px-3 py-2.5 border border-gray-300 rounded text-sm focus:outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-100;
+  }
+
+  .form-control-sm {
+    @apply px-2.5 py-1.5 text-sm;
+  }
+
+  .form-select {
+    @apply form-control;
+  }
+
+  .form-textarea {
+    @apply form-control resize-y;
+  }
+
+  .form-text {
+    @apply block mt-1.5 text-gray-600 text-sm;
+  }
+
+  .form-actions {
+    @apply mt-8 flex gap-2.5;
+  }
+
+  /* Table styles */
+  .table {
+    @apply w-full border-collapse;
+  }
+
+  .table thead {
+    @apply bg-gray-100 border-b-2 border-gray-300;
+  }
+
+  .table th {
+    @apply px-4 py-3 text-left text-sm font-semibold text-gray-700;
+  }
+
+  .table td {
+    @apply px-4 py-3 border-b border-gray-200;
+  }
+
+  .table tbody tr:hover {
+    @apply bg-gray-50;
+  }
+
+  /* Alert/Flash message styles */
+  .alert {
+    @apply px-4 py-3 rounded mb-5;
+  }
+
+  .alert-success {
+    @apply bg-success-100 border border-success-300 text-success-800;
+  }
+
+  .alert-error {
+    @apply bg-danger-100 border border-danger-300 text-danger-800;
+  }
+
+  .alert-warning {
+    @apply bg-warning-100 border border-warning-300 text-warning-800;
+  }
+
+  .alert-info {
+    @apply bg-info-100 border border-info-300 text-info-800;
+  }
+
+  /* Page header */
+  .page-header {
+    @apply flex justify-between items-center mb-8;
+  }
+
+  .page-header h1 {
+    @apply text-3xl font-bold text-gray-800 m-0;
+  }
+
+  /* Stats grid */
+  .stats-grid {
+    @apply grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 mb-8;
+  }
+
+  .stat-card {
+    @apply bg-white rounded-lg shadow-card p-5 flex items-center gap-4;
+  }
+
+  .stat-icon {
+    @apply text-4xl;
+  }
+
+  .stat-content h3 {
+    @apply text-3xl font-bold text-gray-800 m-0;
+  }
+
+  .stat-content p {
+    @apply text-gray-600 text-sm m-0;
+  }
+
+  /* Dropdown menu styles */
+  .dropdown {
+    @apply relative inline-block;
+  }
+
+  .dropdown-toggle {
+    @apply cursor-pointer;
+  }
+
+  .dropdown-menu {
+    @apply absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg border border-gray-200 py-2 z-50 opacity-0 invisible transform scale-95 transition-all duration-200 ease-out;
+  }
+
+  .dropdown-menu.show {
+    @apply opacity-100 visible scale-100;
+  }
+
+  .dropdown-header {
+    @apply px-4 py-3 border-b border-gray-200;
+  }
+
+  .dropdown-item {
+    @apply block w-full text-left px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-100 transition-colors duration-150 no-underline;
+  }
+
+  .dropdown-item-danger {
+    @apply dropdown-item text-danger-600 hover:bg-danger-50;
+  }
+
+  .dropdown-divider {
+    @apply h-px bg-gray-200 my-2;
+  }
+
+  /* User avatar styles with role-based colors */
+  .user-avatar-customer {
+    @apply w-10 h-10 rounded-full text-white font-semibold flex items-center justify-center text-sm cursor-pointer transition-colors duration-200 bg-primary-500 hover:bg-primary-600;
+  }
+
+  .user-avatar-driver {
+    @apply w-10 h-10 rounded-full text-white font-semibold flex items-center justify-center text-sm cursor-pointer transition-colors duration-200 bg-success-500 hover:bg-success-600;
+  }
+
+  .user-avatar-dispatcher {
+    @apply w-10 h-10 rounded-full text-white font-semibold flex items-center justify-center text-sm cursor-pointer transition-colors duration-200 bg-warning-500 hover:bg-warning-600;
+  }
+
+  /* Mobile menu toggle */
+  .mobile-menu-toggle {
+    @apply md:hidden p-2 text-gray-700 hover:text-primary-600 cursor-pointer transition-colors;
+  }
+
+  .mobile-menu {
+    @apply fixed inset-y-0 right-0 w-80 max-w-full bg-white z-40 transform translate-x-full transition-transform duration-300 ease-in-out md:hidden shadow-xl;
+  }
+
+  .mobile-menu.show {
+    @apply translate-x-0;
+  }
+
+  .mobile-menu-overlay {
+    @apply fixed inset-0 bg-black bg-opacity-50 z-30 opacity-0 invisible transition-opacity duration-300 md:hidden;
+  }
+
+  .mobile-menu-overlay.show {
+    @apply opacity-100 visible;
+  }
+
+  .mobile-menu-header {
+    @apply flex justify-between items-center p-4 border-b border-gray-200;
+  }
+
+  .mobile-menu-close {
+    @apply text-gray-700 hover:text-primary-600 cursor-pointer text-2xl;
+  }
+
+  .mobile-menu-nav {
+    @apply flex flex-col p-4;
+  }
+
+  .mobile-menu-item {
+    @apply block py-3 px-4 text-gray-700 hover:bg-gray-100 hover:text-primary-600 rounded no-underline font-medium transition-colors;
+  }
+}
+
+/* Custom utilities */
+@layer utilities {
+  .no-underline {
+    text-decoration: none;
+  }
+}

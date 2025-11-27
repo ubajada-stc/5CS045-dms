@@ -63,6 +63,7 @@ class TwigService
                 'id' => $_SESSION['user_id'] ?? null,
                 'role' => $_SESSION['user_role'] ?? null,
                 'name' => $_SESSION['user_name'] ?? null,
+                'email' => $_SESSION['user_email'] ?? null,
             ]);
         }
 
@@ -85,13 +86,13 @@ class TwigService
     {
         // Add custom function for generating URLs
         $urlFunction = new \Twig\TwigFunction('url', function ($path) {
-            return '/' . ltrim($path, '/');
+            return '/dms/' . ltrim($path, '/');
         });
         self::$twig->addFunction($urlFunction);
 
         // Add custom function for asset paths
         $assetFunction = new \Twig\TwigFunction('asset', function ($path) {
-            return '/assets/' . ltrim($path, '/');
+            return '/dms/public/assets/' . ltrim($path, '/');
         });
         self::$twig->addFunction($assetFunction);
 
@@ -116,6 +117,24 @@ class TwigService
             return $dateTime->format($format);
         });
         self::$twig->addFilter($datetimeFilter);
+
+        // Add custom filter for user initials
+        $initialsFilter = new \Twig\TwigFilter('initials', function ($name) {
+            if (!$name) return 'U';
+
+            $words = explode(' ', trim($name));
+
+            if (count($words) === 1) {
+                // Single word - return first letter
+                return strtoupper(substr($words[0], 0, 1));
+            }
+
+            // Multiple words - return first letter of first and last word
+            $first = substr($words[0], 0, 1);
+            $last = substr($words[count($words) - 1], 0, 1);
+            return strtoupper($first . $last);
+        });
+        self::$twig->addFilter($initialsFilter);
     }
 
     /**

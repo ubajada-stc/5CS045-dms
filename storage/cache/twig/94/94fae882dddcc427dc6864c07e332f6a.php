@@ -39,14 +39,14 @@ class __TwigTemplate_1e3390b56024ac8c1dbda34fb9b7ab7e extends Template
     {
         $macros = $this->macros;
         // line 1
-        yield "<header class=\"main-header\">
-    <div class=\"container\">
-        <div class=\"header-content\">
-            <h1 class=\"logo\">
+        yield "<header class=\"bg-white shadow-md\">
+    <div class=\"container mx-auto px-4 max-w-7xl\">
+        <div class=\"flex items-center justify-between py-4\">
+            <h1 class=\"text-2xl font-bold\">
                 <a href=\"";
         // line 5
         yield $this->env->getRuntime('Twig\Runtime\EscaperRuntime')->escape($this->env->getFunction('url')->getCallable()("/"), "html", null, true);
-        yield "\">";
+        yield "\" class=\"text-primary-600 hover:text-primary-700 no-underline\">";
         yield $this->env->getRuntime('Twig\Runtime\EscaperRuntime')->escape(($context["app_name"] ?? null), "html", null, true);
         yield "</a>
             </h1>
@@ -94,11 +94,11 @@ class __TwigTemplate_1e3390b56024ac8c1dbda34fb9b7ab7e extends Template
 
     public function getSourceContext(): Source
     {
-        return new Source("<header class=\"main-header\">
-    <div class=\"container\">
-        <div class=\"header-content\">
-            <h1 class=\"logo\">
-                <a href=\"{{ url('/') }}\">{{ app_name }}</a>
+        return new Source("<header class=\"bg-white shadow-md\">
+    <div class=\"container mx-auto px-4 max-w-7xl\">
+        <div class=\"flex items-center justify-between py-4\">
+            <h1 class=\"text-2xl font-bold\">
+                <a href=\"{{ url('/') }}\" class=\"text-primary-600 hover:text-primary-700 no-underline\">{{ app_name }}</a>
             </h1>
 
             {% if current_user is defined %}

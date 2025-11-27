@@ -74,7 +74,7 @@ class __TwigTemplate_e626b8bd56b64b88b1cedb80a4464b56 extends Template
 
 <!-- Statistics Grid -->
 <div class=\"stats-grid\">
-    <div class=\"stat-card pending\">
+    <div class=\"stat-card border-l-4 border-warning-500\">
         <div class=\"stat-icon\">⏳</div>
         <div class=\"stat-content\">
             <h3>";
@@ -85,7 +85,7 @@ class __TwigTemplate_e626b8bd56b64b88b1cedb80a4464b56 extends Template
         </div>
     </div>
 
-    <div class=\"stat-card active\">
+    <div class=\"stat-card border-l-4 border-primary-500\">
         <div class=\"stat-icon\">🚚</div>
         <div class=\"stat-content\">
             <h3>";
@@ -96,7 +96,7 @@ class __TwigTemplate_e626b8bd56b64b88b1cedb80a4464b56 extends Template
         </div>
     </div>
 
-    <div class=\"stat-card completed\">
+    <div class=\"stat-card border-l-4 border-success-500\">
         <div class=\"stat-icon\">✓</div>
         <div class=\"stat-content\">
             <h3>";
@@ -107,7 +107,7 @@ class __TwigTemplate_e626b8bd56b64b88b1cedb80a4464b56 extends Template
         </div>
     </div>
 
-    <div class=\"stat-card available\">
+    <div class=\"stat-card border-l-4 border-info-500\">
         <div class=\"stat-icon\">👥</div>
         <div class=\"stat-content\">
             <h3>";
@@ -121,8 +121,8 @@ class __TwigTemplate_e626b8bd56b64b88b1cedb80a4464b56 extends Template
 
 <!-- Pending Orders Requiring Assignment -->
 <div class=\"card\">
-    <div class=\"card-header-section\">
-        <h2>Pending Orders Requiring Assignment</h2>
+    <div class=\"flex justify-between items-center mb-6\">
+        <h2 class=\"text-xl font-semibold text-gray-800 m-0\">Pending Orders Requiring Assignment</h2>
         <a href=\"";
         // line 49
         yield $this->env->getRuntime('Twig\Runtime\EscaperRuntime')->escape($this->env->getFunction('url')->getCallable()("dispatcher/orders/pending"), "html", null, true);
@@ -133,305 +133,311 @@ class __TwigTemplate_e626b8bd56b64b88b1cedb80a4464b56 extends Template
         // line 52
         if (Twig\Extension\CoreExtension::testEmpty(($context["recentPending"] ?? null))) {
             // line 53
-            yield "        <div class=\"empty-state\">
-            <p>No pending orders at the moment.</p>
+            yield "        <div class=\"text-center py-8 text-gray-500\">
+            <p class=\"m-0\">No pending orders at the moment.</p>
         </div>
     ";
         } else {
             // line 57
-            yield "        <table class=\"orders-table\">
-            <thead>
-                <tr>
-                    <th>Order Number</th>
-                    <th>Customer</th>
-                    <th>Pickup</th>
-                    <th>Pickup Time</th>
-                    <th>Delivery</th>
-                    <th>Delivery Time</th>
-                    <th>Actions</th>
-                </tr>
-            </thead>
-            <tbody>
-                ";
-            // line 70
+            yield "        <div class=\"overflow-x-auto\">
+            <table class=\"table\">
+                <thead>
+                    <tr>
+                        <th>Order Number</th>
+                        <th>Customer</th>
+                        <th>Pickup</th>
+                        <th>Pickup Time</th>
+                        <th>Delivery</th>
+                        <th>Delivery Time</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ";
+            // line 71
             $context['_parent'] = $context;
             $context['_seq'] = CoreExtension::ensureTraversable(($context["recentPending"] ?? null));
             foreach ($context['_seq'] as $context["_key"] => $context["order"]) {
-                // line 71
-                yield "                    <tr>
-                        <td><strong>";
                 // line 72
-                yield $this->env->getRuntime('Twig\Runtime\EscaperRuntime')->escape(CoreExtension::getAttribute($this->env, $this->source, $context["order"], "getOrderNumber", [], "method", false, false, false, 72));
-                yield "</strong></td>
-                        <td>";
+                yield "                        <tr>
+                            <td><strong>";
                 // line 73
-                yield (((CoreExtension::getAttribute($this->env, $this->source, $context["order"], "customerName", [], "any", true, true, false, 73) &&  !(null === CoreExtension::getAttribute($this->env, $this->source, $context["order"], "customerName", [], "any", false, false, false, 73)))) ? ($this->env->getRuntime('Twig\Runtime\EscaperRuntime')->escape(CoreExtension::getAttribute($this->env, $this->source, $context["order"], "customerName", [], "any", false, false, false, 73), "html", null, true)) : ($this->env->getRuntime('Twig\Runtime\EscaperRuntime')->escape("Unknown")));
+                yield $this->env->getRuntime('Twig\Runtime\EscaperRuntime')->escape(CoreExtension::getAttribute($this->env, $this->source, $context["order"], "getOrderNumber", [], "method", false, false, false, 73));
+                yield "</strong></td>
+                            <td>";
+                // line 74
+                yield (((CoreExtension::getAttribute($this->env, $this->source, $context["order"], "customerName", [], "any", true, true, false, 74) &&  !(null === CoreExtension::getAttribute($this->env, $this->source, $context["order"], "customerName", [], "any", false, false, false, 74)))) ? ($this->env->getRuntime('Twig\Runtime\EscaperRuntime')->escape(CoreExtension::getAttribute($this->env, $this->source, $context["order"], "customerName", [], "any", false, false, false, 74), "html", null, true)) : ($this->env->getRuntime('Twig\Runtime\EscaperRuntime')->escape("Unknown")));
                 yield "</td>
-                        <td>
-                            <div class=\"address-preview\">
-                                ";
-                // line 76
-                yield $this->env->getRuntime('Twig\Runtime\EscaperRuntime')->escape(Twig\Extension\CoreExtension::slice($this->env->getCharset(), CoreExtension::getAttribute($this->env, $this->source, $context["order"], "getPickupAddress", [], "method", false, false, false, 76), 0, 30));
-                yield "
-                                ";
+                            <td>
+                                <div class=\"text-sm text-gray-600\">
+                                    ";
                 // line 77
-                if ((Twig\Extension\CoreExtension::length($this->env->getCharset(), CoreExtension::getAttribute($this->env, $this->source, $context["order"], "getPickupAddress", [], "method", false, false, false, 77)) > 30)) {
-                    yield "...";
-                }
-                // line 78
-                yield "                            </div>
-                        </td>
-                        <td>
-                            ";
-                // line 81
-                if ((($tmp = CoreExtension::getAttribute($this->env, $this->source, $context["order"], "getScheduledPickupTime", [], "method", false, false, false, 81)) && $tmp instanceof Markup ? (string) $tmp : $tmp)) {
-                    // line 82
-                    yield "                                ";
-                    yield $this->env->getRuntime('Twig\Runtime\EscaperRuntime')->escape($this->env->getFilter('format_datetime')->getCallable()(CoreExtension::getAttribute($this->env, $this->source, $context["order"], "getScheduledPickupTime", [], "method", false, false, false, 82), "M d, g:i A"), "html", null, true);
-                    yield "
-                            ";
-                } else {
-                    // line 84
-                    yield "                                <span style=\"color: #999;\">Not scheduled</span>
-                            ";
-                }
-                // line 86
-                yield "                        </td>
-                        <td>
-                            <div class=\"address-preview\">
-                                ";
-                // line 89
-                yield $this->env->getRuntime('Twig\Runtime\EscaperRuntime')->escape(Twig\Extension\CoreExtension::slice($this->env->getCharset(), CoreExtension::getAttribute($this->env, $this->source, $context["order"], "getDeliveryAddress", [], "method", false, false, false, 89), 0, 30));
+                yield $this->env->getRuntime('Twig\Runtime\EscaperRuntime')->escape(Twig\Extension\CoreExtension::slice($this->env->getCharset(), CoreExtension::getAttribute($this->env, $this->source, $context["order"], "getPickupAddress", [], "method", false, false, false, 77), 0, 30));
                 yield "
-                                ";
-                // line 90
-                if ((Twig\Extension\CoreExtension::length($this->env->getCharset(), CoreExtension::getAttribute($this->env, $this->source, $context["order"], "getDeliveryAddress", [], "method", false, false, false, 90)) > 30)) {
+                                    ";
+                // line 78
+                if ((Twig\Extension\CoreExtension::length($this->env->getCharset(), CoreExtension::getAttribute($this->env, $this->source, $context["order"], "getPickupAddress", [], "method", false, false, false, 78)) > 30)) {
                     yield "...";
                 }
-                // line 91
-                yield "                            </div>
-                        </td>
-                        <td>
-                            ";
-                // line 94
-                if ((($tmp = CoreExtension::getAttribute($this->env, $this->source, $context["order"], "getScheduledDeliveryTime", [], "method", false, false, false, 94)) && $tmp instanceof Markup ? (string) $tmp : $tmp)) {
-                    // line 95
-                    yield "                                ";
-                    yield $this->env->getRuntime('Twig\Runtime\EscaperRuntime')->escape($this->env->getFilter('format_datetime')->getCallable()(CoreExtension::getAttribute($this->env, $this->source, $context["order"], "getScheduledDeliveryTime", [], "method", false, false, false, 95), "M d, g:i A"), "html", null, true);
+                // line 79
+                yield "                                </div>
+                            </td>
+                            <td>
+                                ";
+                // line 82
+                if ((($tmp = CoreExtension::getAttribute($this->env, $this->source, $context["order"], "getScheduledPickupTime", [], "method", false, false, false, 82)) && $tmp instanceof Markup ? (string) $tmp : $tmp)) {
+                    // line 83
+                    yield "                                    ";
+                    yield $this->env->getRuntime('Twig\Runtime\EscaperRuntime')->escape($this->env->getFilter('format_datetime')->getCallable()(CoreExtension::getAttribute($this->env, $this->source, $context["order"], "getScheduledPickupTime", [], "method", false, false, false, 83), "M d, g:i A"), "html", null, true);
                     yield "
-                            ";
+                                ";
                 } else {
-                    // line 97
-                    yield "                                <span style=\"color: #999;\">Not scheduled</span>
-                            ";
+                    // line 85
+                    yield "                                    <span class=\"text-gray-400\">Not scheduled</span>
+                                ";
                 }
-                // line 99
-                yield "                        </td>
-                        <td>
-                            <a href=\"";
-                // line 101
-                yield $this->env->getRuntime('Twig\Runtime\EscaperRuntime')->escape($this->env->getFunction('url')->getCallable()(("dispatcher/orders/view/" . CoreExtension::getAttribute($this->env, $this->source, $context["order"], "getGuid", [], "method", false, false, false, 101))), "html", null, true);
+                // line 87
+                yield "                            </td>
+                            <td>
+                                <div class=\"text-sm text-gray-600\">
+                                    ";
+                // line 90
+                yield $this->env->getRuntime('Twig\Runtime\EscaperRuntime')->escape(Twig\Extension\CoreExtension::slice($this->env->getCharset(), CoreExtension::getAttribute($this->env, $this->source, $context["order"], "getDeliveryAddress", [], "method", false, false, false, 90), 0, 30));
+                yield "
+                                    ";
+                // line 91
+                if ((Twig\Extension\CoreExtension::length($this->env->getCharset(), CoreExtension::getAttribute($this->env, $this->source, $context["order"], "getDeliveryAddress", [], "method", false, false, false, 91)) > 30)) {
+                    yield "...";
+                }
+                // line 92
+                yield "                                </div>
+                            </td>
+                            <td>
+                                ";
+                // line 95
+                if ((($tmp = CoreExtension::getAttribute($this->env, $this->source, $context["order"], "getScheduledDeliveryTime", [], "method", false, false, false, 95)) && $tmp instanceof Markup ? (string) $tmp : $tmp)) {
+                    // line 96
+                    yield "                                    ";
+                    yield $this->env->getRuntime('Twig\Runtime\EscaperRuntime')->escape($this->env->getFilter('format_datetime')->getCallable()(CoreExtension::getAttribute($this->env, $this->source, $context["order"], "getScheduledDeliveryTime", [], "method", false, false, false, 96), "M d, g:i A"), "html", null, true);
+                    yield "
+                                ";
+                } else {
+                    // line 98
+                    yield "                                    <span class=\"text-gray-400\">Not scheduled</span>
+                                ";
+                }
+                // line 100
+                yield "                            </td>
+                            <td>
+                                <a href=\"";
+                // line 102
+                yield $this->env->getRuntime('Twig\Runtime\EscaperRuntime')->escape($this->env->getFunction('url')->getCallable()(("dispatcher/orders/view/" . CoreExtension::getAttribute($this->env, $this->source, $context["order"], "getGuid", [], "method", false, false, false, 102))), "html", null, true);
                 yield "\" class=\"btn btn-primary btn-sm\">Assign</a>
-                        </td>
-                    </tr>
-                ";
+                            </td>
+                        </tr>
+                    ";
             }
             $_parent = $context['_parent'];
             unset($context['_seq'], $context['_key'], $context['order'], $context['_parent']);
             $context = array_intersect_key($context, $_parent) + $_parent;
-            // line 105
-            yield "            </tbody>
-        </table>
+            // line 106
+            yield "                </tbody>
+            </table>
+        </div>
     ";
         }
-        // line 108
+        // line 110
         yield "</div>
 
 <!-- Active Deliveries -->
 <div class=\"card\">
-    <div class=\"card-header-section\">
-        <h2>Active Deliveries</h2>
+    <div class=\"flex justify-between items-center mb-6\">
+        <h2 class=\"text-xl font-semibold text-gray-800 m-0\">Active Deliveries</h2>
         <a href=\"";
-        // line 114
+        // line 116
         yield $this->env->getRuntime('Twig\Runtime\EscaperRuntime')->escape($this->env->getFunction('url')->getCallable()("dispatcher/orders"), "html", null, true);
         yield "\" class=\"btn btn-secondary btn-sm\">View All</a>
     </div>
 
     ";
-        // line 117
+        // line 119
         if (Twig\Extension\CoreExtension::testEmpty(($context["recentActive"] ?? null))) {
-            // line 118
-            yield "        <div class=\"empty-state\">
-            <p>No active deliveries at the moment.</p>
+            // line 120
+            yield "        <div class=\"text-center py-8 text-gray-500\">
+            <p class=\"m-0\">No active deliveries at the moment.</p>
         </div>
     ";
         } else {
-            // line 122
-            yield "        <table class=\"orders-table\">
-            <thead>
-                <tr>
-                    <th>Order Number</th>
-                    <th>Driver</th>
-                    <th>Status</th>
-                    <th>Pickup → Delivery</th>
-                    <th>Actions</th>
-                </tr>
-            </thead>
-            <tbody>
-                ";
-            // line 133
+            // line 124
+            yield "        <div class=\"overflow-x-auto\">
+            <table class=\"table\">
+                <thead>
+                    <tr>
+                        <th>Order Number</th>
+                        <th>Driver</th>
+                        <th>Status</th>
+                        <th>Pickup → Delivery</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ";
+            // line 136
             $context['_parent'] = $context;
             $context['_seq'] = CoreExtension::ensureTraversable(($context["recentActive"] ?? null));
             foreach ($context['_seq'] as $context["_key"] => $context["order"]) {
-                // line 134
-                yield "                    <tr>
-                        <td><strong>";
-                // line 135
-                yield $this->env->getRuntime('Twig\Runtime\EscaperRuntime')->escape(CoreExtension::getAttribute($this->env, $this->source, $context["order"], "getOrderNumber", [], "method", false, false, false, 135));
-                yield "</strong></td>
-                        <td>";
-                // line 136
-                yield (((CoreExtension::getAttribute($this->env, $this->source, $context["order"], "driverName", [], "any", true, true, false, 136) &&  !(null === CoreExtension::getAttribute($this->env, $this->source, $context["order"], "driverName", [], "any", false, false, false, 136)))) ? ($this->env->getRuntime('Twig\Runtime\EscaperRuntime')->escape(CoreExtension::getAttribute($this->env, $this->source, $context["order"], "driverName", [], "any", false, false, false, 136), "html", null, true)) : ($this->env->getRuntime('Twig\Runtime\EscaperRuntime')->escape("Unassigned")));
-                yield "</td>
-                        <td>
-                            ";
+                // line 137
+                yield "                        <tr>
+                            <td><strong>";
                 // line 138
-                $context["statusClass"] = "badge-secondary";
+                yield $this->env->getRuntime('Twig\Runtime\EscaperRuntime')->escape(CoreExtension::getAttribute($this->env, $this->source, $context["order"], "getOrderNumber", [], "method", false, false, false, 138));
+                yield "</strong></td>
+                            <td>";
                 // line 139
-                yield "                            ";
-                $context["statusLabel"] = Twig\Extension\CoreExtension::capitalize($this->env->getCharset(), CoreExtension::getAttribute($this->env, $this->source, $context["order"], "getStatus", [], "method", false, false, false, 139));
-                // line 140
-                yield "
-                            ";
+                yield (((CoreExtension::getAttribute($this->env, $this->source, $context["order"], "driverName", [], "any", true, true, false, 139) &&  !(null === CoreExtension::getAttribute($this->env, $this->source, $context["order"], "driverName", [], "any", false, false, false, 139)))) ? ($this->env->getRuntime('Twig\Runtime\EscaperRuntime')->escape(CoreExtension::getAttribute($this->env, $this->source, $context["order"], "driverName", [], "any", false, false, false, 139), "html", null, true)) : ($this->env->getRuntime('Twig\Runtime\EscaperRuntime')->escape("Unassigned")));
+                yield "</td>
+                            <td>
+                                ";
                 // line 141
-                if ((CoreExtension::getAttribute($this->env, $this->source, $context["order"], "getStatus", [], "method", false, false, false, 141) == "assigned")) {
-                    // line 142
-                    yield "                                ";
-                    $context["statusClass"] = "badge-info";
-                    // line 143
-                    yield "                            ";
-                } elseif ((CoreExtension::getAttribute($this->env, $this->source, $context["order"], "getStatus", [], "method", false, false, false, 143) == "picked_up")) {
-                    // line 144
-                    yield "                                ";
-                    $context["statusClass"] = "badge-primary";
-                    // line 145
-                    yield "                                ";
-                    $context["statusLabel"] = "Picked Up";
-                    // line 146
-                    yield "                            ";
-                } elseif ((CoreExtension::getAttribute($this->env, $this->source, $context["order"], "getStatus", [], "method", false, false, false, 146) == "in_transit")) {
-                    // line 147
-                    yield "                                ";
-                    $context["statusClass"] = "badge-warning";
-                    // line 148
-                    yield "                                ";
-                    $context["statusLabel"] = "In Transit";
-                    // line 149
-                    yield "                            ";
-                }
-                // line 150
+                $context["statusClass"] = "badge-secondary";
+                // line 142
+                yield "                                ";
+                $context["statusLabel"] = Twig\Extension\CoreExtension::capitalize($this->env->getCharset(), CoreExtension::getAttribute($this->env, $this->source, $context["order"], "getStatus", [], "method", false, false, false, 142));
+                // line 143
                 yield "
-                            <span class=\"badge ";
-                // line 151
+                                ";
+                // line 144
+                if ((CoreExtension::getAttribute($this->env, $this->source, $context["order"], "getStatus", [], "method", false, false, false, 144) == "assigned")) {
+                    // line 145
+                    yield "                                    ";
+                    $context["statusClass"] = "badge-info";
+                    // line 146
+                    yield "                                ";
+                } elseif ((CoreExtension::getAttribute($this->env, $this->source, $context["order"], "getStatus", [], "method", false, false, false, 146) == "picked_up")) {
+                    // line 147
+                    yield "                                    ";
+                    $context["statusClass"] = "badge-primary";
+                    // line 148
+                    yield "                                    ";
+                    $context["statusLabel"] = "Picked Up";
+                    // line 149
+                    yield "                                ";
+                } elseif ((CoreExtension::getAttribute($this->env, $this->source, $context["order"], "getStatus", [], "method", false, false, false, 149) == "in_transit")) {
+                    // line 150
+                    yield "                                    ";
+                    $context["statusClass"] = "badge-warning";
+                    // line 151
+                    yield "                                    ";
+                    $context["statusLabel"] = "In Transit";
+                    // line 152
+                    yield "                                ";
+                }
+                // line 153
+                yield "
+                                <span class=\"badge ";
+                // line 154
                 yield $this->env->getRuntime('Twig\Runtime\EscaperRuntime')->escape(($context["statusClass"] ?? null), "html", null, true);
                 yield "\">
-                                ";
-                // line 152
+                                    ";
+                // line 155
                 yield $this->env->getRuntime('Twig\Runtime\EscaperRuntime')->escape(($context["statusLabel"] ?? null), "html", null, true);
                 yield "
-                            </span>
-                        </td>
-                        <td>
-                            <div class=\"route-preview\">
-                                ";
-                // line 157
-                yield $this->env->getRuntime('Twig\Runtime\EscaperRuntime')->escape(Twig\Extension\CoreExtension::slice($this->env->getCharset(), CoreExtension::getAttribute($this->env, $this->source, $context["order"], "getPickupAddress", [], "method", false, false, false, 157), 0, 20));
+                                </span>
+                            </td>
+                            <td>
+                                <div class=\"text-sm text-gray-600\">
+                                    ";
+                // line 160
+                yield $this->env->getRuntime('Twig\Runtime\EscaperRuntime')->escape(Twig\Extension\CoreExtension::slice($this->env->getCharset(), CoreExtension::getAttribute($this->env, $this->source, $context["order"], "getPickupAddress", [], "method", false, false, false, 160), 0, 20));
                 yield "...
-                                →
-                                ";
-                // line 159
-                yield $this->env->getRuntime('Twig\Runtime\EscaperRuntime')->escape(Twig\Extension\CoreExtension::slice($this->env->getCharset(), CoreExtension::getAttribute($this->env, $this->source, $context["order"], "getDeliveryAddress", [], "method", false, false, false, 159), 0, 20));
+                                    →
+                                    ";
+                // line 162
+                yield $this->env->getRuntime('Twig\Runtime\EscaperRuntime')->escape(Twig\Extension\CoreExtension::slice($this->env->getCharset(), CoreExtension::getAttribute($this->env, $this->source, $context["order"], "getDeliveryAddress", [], "method", false, false, false, 162), 0, 20));
                 yield "...
-                            </div>
-                        </td>
-                        <td>
-                            <a href=\"";
-                // line 163
-                yield $this->env->getRuntime('Twig\Runtime\EscaperRuntime')->escape($this->env->getFunction('url')->getCallable()(("dispatcher/orders/view/" . CoreExtension::getAttribute($this->env, $this->source, $context["order"], "getGuid", [], "method", false, false, false, 163))), "html", null, true);
+                                </div>
+                            </td>
+                            <td>
+                                <a href=\"";
+                // line 166
+                yield $this->env->getRuntime('Twig\Runtime\EscaperRuntime')->escape($this->env->getFunction('url')->getCallable()(("dispatcher/orders/view/" . CoreExtension::getAttribute($this->env, $this->source, $context["order"], "getGuid", [], "method", false, false, false, 166))), "html", null, true);
                 yield "\" class=\"btn btn-secondary btn-sm\">View</a>
-                        </td>
-                    </tr>
-                ";
+                            </td>
+                        </tr>
+                    ";
             }
             $_parent = $context['_parent'];
             unset($context['_seq'], $context['_key'], $context['order'], $context['_parent']);
             $context = array_intersect_key($context, $_parent) + $_parent;
-            // line 167
-            yield "            </tbody>
-        </table>
+            // line 170
+            yield "                </tbody>
+            </table>
+        </div>
     ";
         }
-        // line 170
+        // line 174
         yield "</div>
 
 <!-- Available Drivers -->
 <div class=\"card\">
-    <div class=\"card-header-section\">
-        <h2>Available Drivers</h2>
+    <div class=\"flex justify-between items-center mb-6\">
+        <h2 class=\"text-xl font-semibold text-gray-800 m-0\">Available Drivers</h2>
         <a href=\"";
-        // line 176
+        // line 180
         yield $this->env->getRuntime('Twig\Runtime\EscaperRuntime')->escape($this->env->getFunction('url')->getCallable()("dispatcher/drivers"), "html", null, true);
         yield "\" class=\"btn btn-secondary btn-sm\">View All</a>
     </div>
 
     ";
-        // line 179
+        // line 183
         if (Twig\Extension\CoreExtension::testEmpty(($context["availableDrivers"] ?? null))) {
-            // line 180
-            yield "        <div class=\"empty-state\">
-            <p>No available drivers at the moment.</p>
+            // line 184
+            yield "        <div class=\"text-center py-8 text-gray-500\">
+            <p class=\"m-0\">No available drivers at the moment.</p>
         </div>
     ";
         } else {
-            // line 184
-            yield "        <div class=\"drivers-grid\">
+            // line 188
+            yield "        <div class=\"grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4\">
             ";
-            // line 185
+            // line 189
             $context['_parent'] = $context;
             $context['_seq'] = CoreExtension::ensureTraversable(Twig\Extension\CoreExtension::slice($this->env->getCharset(), ($context["availableDrivers"] ?? null), 0, 6));
             foreach ($context['_seq'] as $context["_key"] => $context["driver"]) {
-                // line 186
-                yield "                <div class=\"driver-card\">
-                    <div class=\"driver-info\">
-                        <strong>";
-                // line 188
-                yield $this->env->getRuntime('Twig\Runtime\EscaperRuntime')->escape(CoreExtension::getAttribute($this->env, $this->source, $context["driver"], "getFullName", [], "method", false, false, false, 188));
+                // line 190
+                yield "                <div class=\"bg-gray-50 rounded-lg p-4 border border-gray-200 hover:border-primary-300 transition-colors\">
+                    <div class=\"flex justify-between items-start mb-2\">
+                        <div class=\"flex-1\">
+                            <strong class=\"text-gray-800 block mb-1\">";
+                // line 193
+                yield $this->env->getRuntime('Twig\Runtime\EscaperRuntime')->escape(CoreExtension::getAttribute($this->env, $this->source, $context["driver"], "getFullName", [], "method", false, false, false, 193));
                 yield "</strong>
-                        <p>";
-                // line 189
-                yield ((CoreExtension::getAttribute($this->env, $this->source, $context["driver"], "getVehicleType", [], "method", false, false, false, 189)) ? ($this->env->getRuntime('Twig\Runtime\EscaperRuntime')->escape(CoreExtension::getAttribute($this->env, $this->source, $context["driver"], "getVehicleType", [], "method", false, false, false, 189), "html", null, true)) : ($this->env->getRuntime('Twig\Runtime\EscaperRuntime')->escape("Unknown")));
+                            <p class=\"text-sm text-gray-600 m-0\">";
+                // line 194
+                yield ((CoreExtension::getAttribute($this->env, $this->source, $context["driver"], "getVehicleType", [], "method", false, false, false, 194)) ? ($this->env->getRuntime('Twig\Runtime\EscaperRuntime')->escape(CoreExtension::getAttribute($this->env, $this->source, $context["driver"], "getVehicleType", [], "method", false, false, false, 194), "html", null, true)) : ($this->env->getRuntime('Twig\Runtime\EscaperRuntime')->escape("Unknown")));
                 yield " - ";
-                yield ((CoreExtension::getAttribute($this->env, $this->source, $context["driver"], "getVehiclePlate", [], "method", false, false, false, 189)) ? ($this->env->getRuntime('Twig\Runtime\EscaperRuntime')->escape(CoreExtension::getAttribute($this->env, $this->source, $context["driver"], "getVehiclePlate", [], "method", false, false, false, 189), "html", null, true)) : ($this->env->getRuntime('Twig\Runtime\EscaperRuntime')->escape("")));
+                yield ((CoreExtension::getAttribute($this->env, $this->source, $context["driver"], "getVehiclePlate", [], "method", false, false, false, 194)) ? ($this->env->getRuntime('Twig\Runtime\EscaperRuntime')->escape(CoreExtension::getAttribute($this->env, $this->source, $context["driver"], "getVehiclePlate", [], "method", false, false, false, 194), "html", null, true)) : ($this->env->getRuntime('Twig\Runtime\EscaperRuntime')->escape("")));
                 yield "</p>
-                        <div class=\"driver-stats\">
-                            <span>📦 ";
-                // line 191
-                yield $this->env->getRuntime('Twig\Runtime\EscaperRuntime')->escape(CoreExtension::getAttribute($this->env, $this->source, $context["driver"], "getTotalDeliveries", [], "method", false, false, false, 191), "html", null, true);
-                yield " deliveries</span>
                         </div>
+                        <span class=\"badge badge-success ml-2\">Available</span>
                     </div>
-                    <span class=\"badge badge-success\">Available</span>
+                    <div class=\"text-sm text-gray-500 mt-2\">
+                        <span>📦 ";
+                // line 199
+                yield $this->env->getRuntime('Twig\Runtime\EscaperRuntime')->escape(CoreExtension::getAttribute($this->env, $this->source, $context["driver"], "getTotalDeliveries", [], "method", false, false, false, 199), "html", null, true);
+                yield " deliveries</span>
+                    </div>
                 </div>
             ";
             }
             $_parent = $context['_parent'];
             unset($context['_seq'], $context['_key'], $context['driver'], $context['_parent']);
             $context = array_intersect_key($context, $_parent) + $_parent;
-            // line 197
+            // line 203
             yield "        </div>
     ";
         }
-        // line 199
+        // line 205
         yield "</div>
 ";
         yield from [];
@@ -458,7 +464,7 @@ class __TwigTemplate_e626b8bd56b64b88b1cedb80a4464b56 extends Template
      */
     public function getDebugInfo(): array
     {
-        return array (  435 => 199,  431 => 197,  419 => 191,  412 => 189,  408 => 188,  404 => 186,  400 => 185,  397 => 184,  391 => 180,  389 => 179,  383 => 176,  375 => 170,  370 => 167,  360 => 163,  353 => 159,  348 => 157,  340 => 152,  336 => 151,  333 => 150,  330 => 149,  327 => 148,  324 => 147,  321 => 146,  318 => 145,  315 => 144,  312 => 143,  309 => 142,  307 => 141,  304 => 140,  301 => 139,  299 => 138,  294 => 136,  290 => 135,  287 => 134,  283 => 133,  270 => 122,  264 => 118,  262 => 117,  256 => 114,  248 => 108,  243 => 105,  233 => 101,  229 => 99,  225 => 97,  219 => 95,  217 => 94,  212 => 91,  208 => 90,  204 => 89,  199 => 86,  195 => 84,  189 => 82,  187 => 81,  182 => 78,  178 => 77,  174 => 76,  168 => 73,  164 => 72,  161 => 71,  157 => 70,  142 => 57,  136 => 53,  134 => 52,  128 => 49,  115 => 39,  104 => 31,  93 => 23,  82 => 15,  71 => 6,  64 => 5,  52 => 3,  41 => 1,);
+        return array (  441 => 205,  437 => 203,  427 => 199,  417 => 194,  413 => 193,  408 => 190,  404 => 189,  401 => 188,  395 => 184,  393 => 183,  387 => 180,  379 => 174,  373 => 170,  363 => 166,  356 => 162,  351 => 160,  343 => 155,  339 => 154,  336 => 153,  333 => 152,  330 => 151,  327 => 150,  324 => 149,  321 => 148,  318 => 147,  315 => 146,  312 => 145,  310 => 144,  307 => 143,  304 => 142,  302 => 141,  297 => 139,  293 => 138,  290 => 137,  286 => 136,  272 => 124,  266 => 120,  264 => 119,  258 => 116,  250 => 110,  244 => 106,  234 => 102,  230 => 100,  226 => 98,  220 => 96,  218 => 95,  213 => 92,  209 => 91,  205 => 90,  200 => 87,  196 => 85,  190 => 83,  188 => 82,  183 => 79,  179 => 78,  175 => 77,  169 => 74,  165 => 73,  162 => 72,  158 => 71,  142 => 57,  136 => 53,  134 => 52,  128 => 49,  115 => 39,  104 => 31,  93 => 23,  82 => 15,  71 => 6,  64 => 5,  52 => 3,  41 => 1,);
     }
 
     public function getSourceContext(): Source
@@ -474,7 +480,7 @@ class __TwigTemplate_e626b8bd56b64b88b1cedb80a4464b56 extends Template
 
 <!-- Statistics Grid -->
 <div class=\"stats-grid\">
-    <div class=\"stat-card pending\">
+    <div class=\"stat-card border-l-4 border-warning-500\">
         <div class=\"stat-icon\">⏳</div>
         <div class=\"stat-content\">
             <h3>{{ pendingCount }}</h3>
@@ -482,7 +488,7 @@ class __TwigTemplate_e626b8bd56b64b88b1cedb80a4464b56 extends Template
         </div>
     </div>
 
-    <div class=\"stat-card active\">
+    <div class=\"stat-card border-l-4 border-primary-500\">
         <div class=\"stat-icon\">🚚</div>
         <div class=\"stat-content\">
             <h3>{{ activeCount }}</h3>
@@ -490,7 +496,7 @@ class __TwigTemplate_e626b8bd56b64b88b1cedb80a4464b56 extends Template
         </div>
     </div>
 
-    <div class=\"stat-card completed\">
+    <div class=\"stat-card border-l-4 border-success-500\">
         <div class=\"stat-icon\">✓</div>
         <div class=\"stat-content\">
             <h3>{{ completedTodayCount }}</h3>
@@ -498,7 +504,7 @@ class __TwigTemplate_e626b8bd56b64b88b1cedb80a4464b56 extends Template
         </div>
     </div>
 
-    <div class=\"stat-card available\">
+    <div class=\"stat-card border-l-4 border-info-500\">
         <div class=\"stat-icon\">👥</div>
         <div class=\"stat-content\">
             <h3>{{ availableDriversCount }}</h3>
@@ -509,154 +515,160 @@ class __TwigTemplate_e626b8bd56b64b88b1cedb80a4464b56 extends Template
 
 <!-- Pending Orders Requiring Assignment -->
 <div class=\"card\">
-    <div class=\"card-header-section\">
-        <h2>Pending Orders Requiring Assignment</h2>
+    <div class=\"flex justify-between items-center mb-6\">
+        <h2 class=\"text-xl font-semibold text-gray-800 m-0\">Pending Orders Requiring Assignment</h2>
         <a href=\"{{ url('dispatcher/orders/pending') }}\" class=\"btn btn-secondary btn-sm\">View All</a>
     </div>
 
     {% if recentPending is empty %}
-        <div class=\"empty-state\">
-            <p>No pending orders at the moment.</p>
+        <div class=\"text-center py-8 text-gray-500\">
+            <p class=\"m-0\">No pending orders at the moment.</p>
         </div>
     {% else %}
-        <table class=\"orders-table\">
-            <thead>
-                <tr>
-                    <th>Order Number</th>
-                    <th>Customer</th>
-                    <th>Pickup</th>
-                    <th>Pickup Time</th>
-                    <th>Delivery</th>
-                    <th>Delivery Time</th>
-                    <th>Actions</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for order in recentPending %}
+        <div class=\"overflow-x-auto\">
+            <table class=\"table\">
+                <thead>
                     <tr>
-                        <td><strong>{{ order.getOrderNumber()|e }}</strong></td>
-                        <td>{{ order.customerName ?? 'Unknown'|e }}</td>
-                        <td>
-                            <div class=\"address-preview\">
-                                {{ order.getPickupAddress()|slice(0, 30)|e }}
-                                {% if order.getPickupAddress()|length > 30 %}...{% endif %}
-                            </div>
-                        </td>
-                        <td>
-                            {% if order.getScheduledPickupTime() %}
-                                {{ order.getScheduledPickupTime()|format_datetime('M d, g:i A') }}
-                            {% else %}
-                                <span style=\"color: #999;\">Not scheduled</span>
-                            {% endif %}
-                        </td>
-                        <td>
-                            <div class=\"address-preview\">
-                                {{ order.getDeliveryAddress()|slice(0, 30)|e }}
-                                {% if order.getDeliveryAddress()|length > 30 %}...{% endif %}
-                            </div>
-                        </td>
-                        <td>
-                            {% if order.getScheduledDeliveryTime() %}
-                                {{ order.getScheduledDeliveryTime()|format_datetime('M d, g:i A') }}
-                            {% else %}
-                                <span style=\"color: #999;\">Not scheduled</span>
-                            {% endif %}
-                        </td>
-                        <td>
-                            <a href=\"{{ url('dispatcher/orders/view/' ~ order.getGuid()) }}\" class=\"btn btn-primary btn-sm\">Assign</a>
-                        </td>
+                        <th>Order Number</th>
+                        <th>Customer</th>
+                        <th>Pickup</th>
+                        <th>Pickup Time</th>
+                        <th>Delivery</th>
+                        <th>Delivery Time</th>
+                        <th>Actions</th>
                     </tr>
-                {% endfor %}
-            </tbody>
-        </table>
+                </thead>
+                <tbody>
+                    {% for order in recentPending %}
+                        <tr>
+                            <td><strong>{{ order.getOrderNumber()|e }}</strong></td>
+                            <td>{{ order.customerName ?? 'Unknown'|e }}</td>
+                            <td>
+                                <div class=\"text-sm text-gray-600\">
+                                    {{ order.getPickupAddress()|slice(0, 30)|e }}
+                                    {% if order.getPickupAddress()|length > 30 %}...{% endif %}
+                                </div>
+                            </td>
+                            <td>
+                                {% if order.getScheduledPickupTime() %}
+                                    {{ order.getScheduledPickupTime()|format_datetime('M d, g:i A') }}
+                                {% else %}
+                                    <span class=\"text-gray-400\">Not scheduled</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class=\"text-sm text-gray-600\">
+                                    {{ order.getDeliveryAddress()|slice(0, 30)|e }}
+                                    {% if order.getDeliveryAddress()|length > 30 %}...{% endif %}
+                                </div>
+                            </td>
+                            <td>
+                                {% if order.getScheduledDeliveryTime() %}
+                                    {{ order.getScheduledDeliveryTime()|format_datetime('M d, g:i A') }}
+                                {% else %}
+                                    <span class=\"text-gray-400\">Not scheduled</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a href=\"{{ url('dispatcher/orders/view/' ~ order.getGuid()) }}\" class=\"btn btn-primary btn-sm\">Assign</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
     {% endif %}
 </div>
 
 <!-- Active Deliveries -->
 <div class=\"card\">
-    <div class=\"card-header-section\">
-        <h2>Active Deliveries</h2>
+    <div class=\"flex justify-between items-center mb-6\">
+        <h2 class=\"text-xl font-semibold text-gray-800 m-0\">Active Deliveries</h2>
         <a href=\"{{ url('dispatcher/orders') }}\" class=\"btn btn-secondary btn-sm\">View All</a>
     </div>
 
     {% if recentActive is empty %}
-        <div class=\"empty-state\">
-            <p>No active deliveries at the moment.</p>
+        <div class=\"text-center py-8 text-gray-500\">
+            <p class=\"m-0\">No active deliveries at the moment.</p>
         </div>
     {% else %}
-        <table class=\"orders-table\">
-            <thead>
-                <tr>
-                    <th>Order Number</th>
-                    <th>Driver</th>
-                    <th>Status</th>
-                    <th>Pickup → Delivery</th>
-                    <th>Actions</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for order in recentActive %}
+        <div class=\"overflow-x-auto\">
+            <table class=\"table\">
+                <thead>
                     <tr>
-                        <td><strong>{{ order.getOrderNumber()|e }}</strong></td>
-                        <td>{{ order.driverName ?? 'Unassigned'|e }}</td>
-                        <td>
-                            {% set statusClass = 'badge-secondary' %}
-                            {% set statusLabel = order.getStatus()|capitalize %}
-
-                            {% if order.getStatus() == 'assigned' %}
-                                {% set statusClass = 'badge-info' %}
-                            {% elseif order.getStatus() == 'picked_up' %}
-                                {% set statusClass = 'badge-primary' %}
-                                {% set statusLabel = 'Picked Up' %}
-                            {% elseif order.getStatus() == 'in_transit' %}
-                                {% set statusClass = 'badge-warning' %}
-                                {% set statusLabel = 'In Transit' %}
-                            {% endif %}
-
-                            <span class=\"badge {{ statusClass }}\">
-                                {{ statusLabel }}
-                            </span>
-                        </td>
-                        <td>
-                            <div class=\"route-preview\">
-                                {{ order.getPickupAddress()|slice(0, 20)|e }}...
-                                →
-                                {{ order.getDeliveryAddress()|slice(0, 20)|e }}...
-                            </div>
-                        </td>
-                        <td>
-                            <a href=\"{{ url('dispatcher/orders/view/' ~ order.getGuid()) }}\" class=\"btn btn-secondary btn-sm\">View</a>
-                        </td>
+                        <th>Order Number</th>
+                        <th>Driver</th>
+                        <th>Status</th>
+                        <th>Pickup → Delivery</th>
+                        <th>Actions</th>
                     </tr>
-                {% endfor %}
-            </tbody>
-        </table>
+                </thead>
+                <tbody>
+                    {% for order in recentActive %}
+                        <tr>
+                            <td><strong>{{ order.getOrderNumber()|e }}</strong></td>
+                            <td>{{ order.driverName ?? 'Unassigned'|e }}</td>
+                            <td>
+                                {% set statusClass = 'badge-secondary' %}
+                                {% set statusLabel = order.getStatus()|capitalize %}
+
+                                {% if order.getStatus() == 'assigned' %}
+                                    {% set statusClass = 'badge-info' %}
+                                {% elseif order.getStatus() == 'picked_up' %}
+                                    {% set statusClass = 'badge-primary' %}
+                                    {% set statusLabel = 'Picked Up' %}
+                                {% elseif order.getStatus() == 'in_transit' %}
+                                    {% set statusClass = 'badge-warning' %}
+                                    {% set statusLabel = 'In Transit' %}
+                                {% endif %}
+
+                                <span class=\"badge {{ statusClass }}\">
+                                    {{ statusLabel }}
+                                </span>
+                            </td>
+                            <td>
+                                <div class=\"text-sm text-gray-600\">
+                                    {{ order.getPickupAddress()|slice(0, 20)|e }}...
+                                    →
+                                    {{ order.getDeliveryAddress()|slice(0, 20)|e }}...
+                                </div>
+                            </td>
+                            <td>
+                                <a href=\"{{ url('dispatcher/orders/view/' ~ order.getGuid()) }}\" class=\"btn btn-secondary btn-sm\">View</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
     {% endif %}
 </div>
 
 <!-- Available Drivers -->
 <div class=\"card\">
-    <div class=\"card-header-section\">
-        <h2>Available Drivers</h2>
+    <div class=\"flex justify-between items-center mb-6\">
+        <h2 class=\"text-xl font-semibold text-gray-800 m-0\">Available Drivers</h2>
         <a href=\"{{ url('dispatcher/drivers') }}\" class=\"btn btn-secondary btn-sm\">View All</a>
     </div>
 
     {% if availableDrivers is empty %}
-        <div class=\"empty-state\">
-            <p>No available drivers at the moment.</p>
+        <div class=\"text-center py-8 text-gray-500\">
+            <p class=\"m-0\">No available drivers at the moment.</p>
         </div>
     {% else %}
-        <div class=\"drivers-grid\">
+        <div class=\"grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4\">
             {% for driver in availableDrivers|slice(0, 6) %}
-                <div class=\"driver-card\">
-                    <div class=\"driver-info\">
-                        <strong>{{ driver.getFullName()|e }}</strong>
-                        <p>{{ driver.getVehicleType() ?: 'Unknown'|e }} - {{ driver.getVehiclePlate() ?: ''|e }}</p>
-                        <div class=\"driver-stats\">
-                            <span>📦 {{ driver.getTotalDeliveries() }} deliveries</span>
+                <div class=\"bg-gray-50 rounded-lg p-4 border border-gray-200 hover:border-primary-300 transition-colors\">
+                    <div class=\"flex justify-between items-start mb-2\">
+                        <div class=\"flex-1\">
+                            <strong class=\"text-gray-800 block mb-1\">{{ driver.getFullName()|e }}</strong>
+                            <p class=\"text-sm text-gray-600 m-0\">{{ driver.getVehicleType() ?: 'Unknown'|e }} - {{ driver.getVehiclePlate() ?: ''|e }}</p>
                         </div>
+                        <span class=\"badge badge-success ml-2\">Available</span>
                     </div>
-                    <span class=\"badge badge-success\">Available</span>
+                    <div class=\"text-sm text-gray-500 mt-2\">
+                        <span>📦 {{ driver.getTotalDeliveries() }} deliveries</span>
+                    </div>
                 </div>
             {% endfor %}
         </div>

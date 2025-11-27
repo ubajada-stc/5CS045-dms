@@ -4,13 +4,21 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}{{ app_name }} - Delivery Management System{% endblock %}</title>
-    <link rel="stylesheet" href="{{ asset('css/style.css') }}">
+
+    {# Tailwind CSS #}
+    <link rel="stylesheet" href="{{ asset('css/output.css') }}">
+
+    {# Google Fonts - Inter #}
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
     {% block stylesheets %}{% endblock %}
 </head>
-<body>
+<body class="bg-gray-50 min-h-screen flex flex-col">
     {% include 'partials/header.twig' %}
 
-    <main class="container">
+    <main class="flex-1 container mx-auto px-4 py-6 max-w-7xl">
         {% include 'partials/flash-messages.twig' %}
 
         {% block content %}{% endblock %}

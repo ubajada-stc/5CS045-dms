@@ -31,6 +31,10 @@ function sanitize(string $input): string
  */
 function redirect(string $url): void
 {
+    // Prepend /dms if not already present (for WAMP subdirectory installations)
+    if (strpos($url, '/dms') !== 0 && strpos($url, 'http') !== 0) {
+        $url = '/dms' . $url;
+    }
     header("Location: $url");
     exit;
 }

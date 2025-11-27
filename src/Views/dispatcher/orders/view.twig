@@ -5,7 +5,7 @@
 {% block content %}
 <div class="page-header">
     <h1>Order Details</h1>
-    <div class="header-actions">
+    <div class="flex gap-2">
         {% if order.getStatus() == 'pending' %}
             <a href="{{ url('dispatcher/orders/pending') }}" class="btn btn-secondary">Back to Pending</a>
         {% else %}
@@ -15,58 +15,74 @@
 </div>
 
 <!-- Order Status Banner -->
-<div class="status-banner {{ order.getStatus() }}">
-    {% set statusLabel = order.getStatus()|capitalize %}
-    {% if order.getStatus() == 'picked_up' %}
-        {% set statusLabel = 'Picked Up' %}
-    {% elseif order.getStatus() == 'in_transit' %}
-        {% set statusLabel = 'In Transit' %}
-    {% endif %}
-    <h2>Status: {{ statusLabel }}</h2>
+{% set statusLabel = order.getStatus()|capitalize %}
+{% if order.getStatus() == 'picked_up' %}
+    {% set statusLabel = 'Picked Up' %}
+{% elseif order.getStatus() == 'in_transit' %}
+    {% set statusLabel = 'In Transit' %}
+{% endif %}
+
+{% set bannerColor = 'bg-gray-600' %}
+{% if order.getStatus() == 'pending' %}
+    {% set bannerColor = 'bg-gradient-to-r from-warning-500 to-warning-600' %}
+{% elseif order.getStatus() == 'assigned' %}
+    {% set bannerColor = 'bg-gradient-to-r from-info-500 to-info-600' %}
+{% elseif order.getStatus() == 'picked_up' %}
+    {% set bannerColor = 'bg-gradient-to-r from-primary-500 to-primary-600' %}
+{% elseif order.getStatus() == 'in_transit' %}
+    {% set bannerColor = 'bg-gradient-to-r from-purple-600 to-purple-700' %}
+{% elseif order.getStatus() == 'delivered' %}
+    {% set bannerColor = 'bg-gradient-to-r from-success-500 to-success-600' %}
+{% elseif order.getStatus() == 'cancelled' %}
+    {% set bannerColor = 'bg-gradient-to-r from-danger-500 to-danger-600' %}
+{% endif %}
+
+<div class="p-5 rounded-lg mb-5 text-center {{ bannerColor }}">
+    <h2 class="text-white text-xl font-semibold m-0">Status: {{ statusLabel }}</h2>
 </div>
 
 <!-- Order Information -->
 <div class="card">
-    <h2>Order Information</h2>
-    <div class="info-grid">
-        <div class="info-item">
-            <label>Order Number:</label>
-            <strong>{{ order.getOrderNumber()|e }}</strong>
+    <h2 class="text-xl font-semibold text-gray-800 m-0 mb-5 pb-2.5 border-b-2 border-primary-500">Order Information</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div class="flex flex-col">
+            <label class="font-semibold text-gray-600 mb-1.5 text-sm">Order Number:</label>
+            <strong class="m-0 text-gray-800 text-base">{{ order.getOrderNumber()|e }}</strong>
         </div>
-        <div class="info-item">
-            <label>Customer:</label>
-            <p>{{ order.customerName ?? 'Unknown'|e }}</p>
+        <div class="flex flex-col">
+            <label class="font-semibold text-gray-600 mb-1.5 text-sm">Customer:</label>
+            <p class="m-0 text-gray-800 text-base">{{ order.customerName ?? 'Unknown'|e }}</p>
         </div>
-        <div class="info-item">
-            <label>Driver:</label>
-            <p>
+        <div class="flex flex-col">
+            <label class="font-semibold text-gray-600 mb-1.5 text-sm">Driver:</label>
+            <p class="m-0 text-gray-800 text-base">
                 {% if order.driverName %}
                     {{ order.driverName|e }}
                 {% else %}
-                    <span class="text-muted">Not assigned</span>
+                    <span class="text-gray-500 italic">Not assigned</span>
                 {% endif %}
             </p>
         </div>
-        <div class="info-item">
-            <label>Created:</label>
-            <p>{{ order.getCreatedAt()|format_datetime('M d, Y g:i A') }}</p>
+        <div class="flex flex-col">
+            <label class="font-semibold text-gray-600 mb-1.5 text-sm">Created:</label>
+            <p class="m-0 text-gray-800 text-base">{{ order.getCreatedAt()|format_datetime('M d, Y g:i A') }}</p>
         </div>
         {% if order.getScheduledPickupTime() %}
-        <div class="info-item">
-            <label>Scheduled Pickup:</label>
-            <p>{{ order.getScheduledPickupTime()|format_datetime('M d, Y g:i A') }}</p>
+        <div class="flex flex-col">
+            <label class="font-semibold text-gray-600 mb-1.5 text-sm">Scheduled Pickup:</label>
+            <p class="m-0 text-gray-800 text-base">{{ order.getScheduledPickupTime()|format_datetime('M d, Y g:i A') }}</p>
         </div>
         {% endif %}
         {% if order.getScheduledDeliveryTime() %}
-        <div class="info-item">
-            <label>Scheduled Delivery:</label>
-            <p>{{ order.getScheduledDeliveryTime()|format_datetime('M d, Y g:i A') }}</p>
+        <div class="flex flex-col">
+            <label class="font-semibold text-gray-600 mb-1.5 text-sm">Scheduled Delivery:</label>
+            <p class="m-0 text-gray-800 text-base">{{ order.getScheduledDeliveryTime()|format_datetime('M d, Y g:i A') }}</p>
         </div>
         {% endif %}
         {% if order.getPrice() %}
-        <div class="info-item">
-            <label>Price:</label>
-            <p>${{ order.getPrice()|number_format(2) }}</p>
+        <div class="flex flex-col">
+            <label class="font-semibold text-gray-600 mb-1.5 text-sm">Price:</label>
+            <p class="m-0 text-gray-800 text-base">${{ order.getPrice()|number_format(2) }}</p>
         </div>
         {% endif %}
     </div>
@@ -74,22 +90,22 @@
 
 <!-- Pickup Details -->
 <div class="card">
-    <h2>Pickup Information</h2>
-    <div class="info-grid">
-        <div class="info-item full-width">
-            <label>Address:</label>
-            <p>{{ order.getPickupAddress()|e }}</p>
+    <h2 class="text-xl font-semibold text-gray-800 m-0 mb-5 pb-2.5 border-b-2 border-primary-500">Pickup Information</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div class="flex flex-col col-span-full">
+            <label class="font-semibold text-gray-600 mb-1.5 text-sm">Address:</label>
+            <p class="m-0 text-gray-800 text-base">{{ order.getPickupAddress()|e }}</p>
         </div>
         {% if order.getPickupContactName() %}
-        <div class="info-item">
-            <label>Contact Name:</label>
-            <p>{{ order.getPickupContactName()|e }}</p>
+        <div class="flex flex-col">
+            <label class="font-semibold text-gray-600 mb-1.5 text-sm">Contact Name:</label>
+            <p class="m-0 text-gray-800 text-base">{{ order.getPickupContactName()|e }}</p>
         </div>
         {% endif %}
         {% if order.getPickupContactPhone() %}
-        <div class="info-item">
-            <label>Contact Phone:</label>
-            <p><a href="tel:{{ order.getPickupContactPhone()|e }}">{{ order.getPickupContactPhone()|e }}</a></p>
+        <div class="flex flex-col">
+            <label class="font-semibold text-gray-600 mb-1.5 text-sm">Contact Phone:</label>
+            <p class="m-0 text-gray-800 text-base"><a href="tel:{{ order.getPickupContactPhone()|e }}" class="text-primary-600 hover:underline">{{ order.getPickupContactPhone()|e }}</a></p>
         </div>
         {% endif %}
     </div>
@@ -97,49 +113,49 @@
 
 <!-- Delivery Details -->
 <div class="card">
-    <h2>Delivery Information</h2>
-    <div class="info-grid">
-        <div class="info-item full-width">
-            <label>Address:</label>
-            <p>{{ order.getDeliveryAddress()|e }}</p>
+    <h2 class="text-xl font-semibold text-gray-800 m-0 mb-5 pb-2.5 border-b-2 border-primary-500">Delivery Information</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div class="flex flex-col col-span-full">
+            <label class="font-semibold text-gray-600 mb-1.5 text-sm">Address:</label>
+            <p class="m-0 text-gray-800 text-base">{{ order.getDeliveryAddress()|e }}</p>
         </div>
-        <div class="info-item">
-            <label>Contact Name:</label>
-            <p>{{ order.getDeliveryContactName()|e }}</p>
+        <div class="flex flex-col">
+            <label class="font-semibold text-gray-600 mb-1.5 text-sm">Contact Name:</label>
+            <p class="m-0 text-gray-800 text-base">{{ order.getDeliveryContactName()|e }}</p>
         </div>
-        <div class="info-item">
-            <label>Contact Phone:</label>
-            <p><a href="tel:{{ order.getDeliveryContactPhone()|e }}">{{ order.getDeliveryContactPhone()|e }}</a></p>
+        <div class="flex flex-col">
+            <label class="font-semibold text-gray-600 mb-1.5 text-sm">Contact Phone:</label>
+            <p class="m-0 text-gray-800 text-base"><a href="tel:{{ order.getDeliveryContactPhone()|e }}" class="text-primary-600 hover:underline">{{ order.getDeliveryContactPhone()|e }}</a></p>
         </div>
     </div>
 </div>
 
 <!-- Package Details -->
 <div class="card">
-    <h2>Package Information</h2>
-    <div class="info-grid">
+    <h2 class="text-xl font-semibold text-gray-800 m-0 mb-5 pb-2.5 border-b-2 border-primary-500">Package Information</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
         {% if order.getPackageDescription() %}
-        <div class="info-item full-width">
-            <label>Description:</label>
-            <p>{{ order.getPackageDescription()|e }}</p>
+        <div class="flex flex-col col-span-full">
+            <label class="font-semibold text-gray-600 mb-1.5 text-sm">Description:</label>
+            <p class="m-0 text-gray-800 text-base">{{ order.getPackageDescription()|e }}</p>
         </div>
         {% endif %}
         {% if order.getPackageWeight() %}
-        <div class="info-item">
-            <label>Weight:</label>
-            <p>{{ order.getPackageWeight()|e }} kg</p>
+        <div class="flex flex-col">
+            <label class="font-semibold text-gray-600 mb-1.5 text-sm">Weight:</label>
+            <p class="m-0 text-gray-800 text-base">{{ order.getPackageWeight()|e }} kg</p>
         </div>
         {% endif %}
         {% if order.getPackageSize() %}
-        <div class="info-item">
-            <label>Size:</label>
-            <p>{{ order.getPackageSize()|capitalize|e }}</p>
+        <div class="flex flex-col">
+            <label class="font-semibold text-gray-600 mb-1.5 text-sm">Size:</label>
+            <p class="m-0 text-gray-800 text-base">{{ order.getPackageSize()|capitalize|e }}</p>
         </div>
         {% endif %}
         {% if order.getSpecialInstructions() %}
-        <div class="info-item full-width">
-            <label>Special Instructions:</label>
-            <p>{{ order.getSpecialInstructions()|nl2br|e }}</p>
+        <div class="flex flex-col col-span-full">
+            <label class="font-semibold text-gray-600 mb-1.5 text-sm">Special Instructions:</label>
+            <p class="m-0 text-gray-800 text-base">{{ order.getSpecialInstructions()|nl2br|e }}</p>
         </div>
         {% endif %}
     </div>
@@ -148,12 +164,12 @@
 <!-- Assign Driver (if pending) -->
 {% if order.getStatus() == 'pending' and availableDrivers is not empty %}
 <div class="card">
-    <h2>Assign Driver</h2>
-    <p class="help-text">{{ availableDrivers|length }} driver(s) available for assignment.</p>
+    <h2 class="text-xl font-semibold text-gray-800 m-0 mb-5 pb-2.5 border-b-2 border-primary-500">Assign Driver</h2>
+    <p class="text-gray-600 text-sm mb-4">{{ availableDrivers|length }} driver(s) available for assignment.</p>
 
-    <form method="POST" action="{{ url('dispatcher/orders/assign/' ~ order.getGuid()) }}" class="assign-form">
+    <form method="POST" action="{{ url('dispatcher/orders/assign/' ~ order.getGuid()) }}">
         <div class="form-group">
-            <label for="driver_id">Select Driver:</label>
+            <label for="driver_id" class="form-label">Select Driver:</label>
             <select id="driver_id" name="driver_id" class="form-control" required>
                 <option value="">-- Choose a driver --</option>
                 {% for driver in availableDrivers %}
@@ -184,21 +200,22 @@
 <!-- Status History Timeline -->
 {% if statusHistory is not empty %}
 <div class="card">
-    <h2>Order Timeline</h2>
-    <div class="timeline">
+    <h2 class="text-xl font-semibold text-gray-800 m-0 mb-5 pb-2.5 border-b-2 border-primary-500">Order Timeline</h2>
+    <div class="relative pl-10">
+        <div class="absolute left-4 top-0 bottom-0 w-0.5 bg-gray-300"></div>
         {% for history in statusHistory %}
             {% set statusInfo = history.getStatusInfo() %}
-            <div class="timeline-item">
-                <div class="timeline-icon">
+            <div class="relative mb-8">
+                <div class="absolute left-[-33px] w-8 h-8 rounded-full bg-primary-500 text-white flex items-center justify-center text-sm border-4 border-white shadow-md">
                     {{ statusInfo.icon|raw }}
                 </div>
-                <div class="timeline-content">
-                    <div class="timeline-header">
-                        <strong>{{ statusInfo.label }}</strong>
-                        <span class="timeline-time">{{ history.getCreatedAt()|format_datetime('M d, Y g:i A') }}</span>
+                <div class="bg-gray-50 p-4 rounded">
+                    <div class="flex justify-between items-center mb-1">
+                        <strong class="text-gray-800">{{ statusInfo.label }}</strong>
+                        <span class="text-xs text-gray-500">{{ history.getCreatedAt()|format_datetime('M d, Y g:i A') }}</span>
                     </div>
                     {% if history.getNotes() %}
-                        <div class="timeline-notes">
+                        <div class="mt-2.5 pt-2.5 border-t border-gray-300 text-gray-600 text-sm">
                             {{ history.getNotes()|e }}
                         </div>
                     {% endif %}
@@ -211,33 +228,33 @@
 
 <!-- Cancel Order -->
 {% if order.getStatus() not in ['delivered', 'cancelled'] %}
-<div class="card danger-zone">
-    <h2>Danger Zone</h2>
-    <p class="help-text">Cancel this order if it cannot be fulfilled.</p>
+<div class="card border-2 border-danger-500">
+    <h2 class="text-xl font-semibold text-danger-600 m-0 mb-5 pb-2.5 border-b-2 border-danger-500">Danger Zone</h2>
+    <p class="text-gray-600 text-sm mb-4">Cancel this order if it cannot be fulfilled.</p>
 
     <button type="button" class="btn btn-danger" onclick="showCancelModal()">Cancel Order</button>
 </div>
 
 <!-- Cancel Modal -->
-<div id="cancelModal" class="modal">
-    <div class="modal-content">
-        <h3>Cancel Order</h3>
-        <p>Are you sure you want to cancel this order? This action cannot be undone.</p>
+<div id="cancelModal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 items-center justify-center">
+    <div class="bg-white p-8 rounded-lg max-w-lg w-11/12 shadow-xl">
+        <h3 class="text-xl font-semibold text-gray-800 mt-0 mb-4">Cancel Order</h3>
+        <p class="text-gray-600 mb-6">Are you sure you want to cancel this order? This action cannot be undone.</p>
 
         <form method="POST" action="{{ url('dispatcher/orders/cancel/' ~ order.getGuid()) }}">
             <div class="form-group">
-                <label for="reason">Reason for cancellation:</label>
+                <label for="reason" class="form-label">Reason for cancellation:</label>
                 <textarea
                     id="reason"
                     name="reason"
-                    class="form-control"
+                    class="form-textarea"
                     rows="3"
                     required
                     placeholder="Enter reason for cancellation..."
                 ></textarea>
             </div>
 
-            <div class="modal-actions">
+            <div class="flex gap-2.5 justify-end mt-5">
                 <button type="button" class="btn btn-secondary" onclick="hideCancelModal()">Nevermind</button>
                 <button type="submit" class="btn btn-danger">Yes, Cancel Order</button>
             </div>
@@ -247,347 +264,18 @@
 {% endif %}
 {% endblock %}
 
-{% block stylesheets %}
-<style>
-.page-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 20px;
-}
-
-.page-header h1 {
-    margin: 0;
-    font-size: 28px;
-    color: #333;
-}
-
-.header-actions {
-    display: flex;
-    gap: 10px;
-}
-
-.status-banner {
-    padding: 20px;
-    border-radius: 8px;
-    margin-bottom: 20px;
-    text-align: center;
-}
-
-.status-banner h2 {
-    margin: 0;
-    color: white;
-    font-size: 20px;
-}
-
-.status-banner.pending {
-    background: linear-gradient(135deg, #ffc107 0%, #ff9800 100%);
-}
-
-.status-banner.assigned {
-    background: linear-gradient(135deg, #17a2b8 0%, #138496 100%);
-}
-
-.status-banner.picked_up {
-    background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
-}
-
-.status-banner.in_transit {
-    background: linear-gradient(135deg, #6f42c1 0%, #5a32a3 100%);
-}
-
-.status-banner.delivered {
-    background: linear-gradient(135deg, #28a745 0%, #218838 100%);
-}
-
-.status-banner.cancelled {
-    background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
-}
-
-.card {
-    background: white;
-    border-radius: 8px;
-    padding: 25px;
-    margin-bottom: 20px;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-}
-
-.card h2 {
-    margin-top: 0;
-    margin-bottom: 20px;
-    font-size: 20px;
-    color: #333;
-    border-bottom: 2px solid #007bff;
-    padding-bottom: 10px;
-}
-
-.info-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-    gap: 20px;
-}
-
-.info-item {
-    display: flex;
-    flex-direction: column;
-}
-
-.info-item.full-width {
-    grid-column: 1 / -1;
-}
-
-.info-item label {
-    font-weight: 600;
-    color: #555;
-    margin-bottom: 5px;
-    font-size: 14px;
-}
-
-.info-item p,
-.info-item strong {
-    margin: 0;
-    color: #333;
-    font-size: 15px;
-}
-
-.info-item a {
-    color: #007bff;
-    text-decoration: none;
-}
-
-.info-item a:hover {
-    text-decoration: underline;
-}
-
-.text-muted {
-    color: #6c757d;
-    font-style: italic;
-}
-
-.help-text {
-    color: #6c757d;
-    font-size: 14px;
-    margin-bottom: 15px;
-}
-
-.form-group {
-    margin-bottom: 20px;
-}
-
-.form-group label {
-    display: block;
-    margin-bottom: 8px;
-    font-weight: 600;
-    color: #333;
-}
-
-.form-control {
-    width: 100%;
-    padding: 10px 12px;
-    border: 1px solid #dee2e6;
-    border-radius: 4px;
-    font-size: 14px;
-    font-family: inherit;
-}
-
-.form-control:focus {
-    outline: none;
-    border-color: #007bff;
-    box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
-}
-
-.form-actions {
-    display: flex;
-    gap: 10px;
-}
-
-.alert {
-    padding: 15px;
-    border-radius: 4px;
-    border-left: 4px solid;
-}
-
-.alert-warning {
-    background-color: #fff3cd;
-    border-color: #ffc107;
-    color: #856404;
-}
-
-.timeline {
-    position: relative;
-    padding-left: 40px;
-}
-
-.timeline::before {
-    content: '';
-    position: absolute;
-    left: 15px;
-    top: 0;
-    bottom: 0;
-    width: 2px;
-    background: #dee2e6;
-}
-
-.timeline-item {
-    position: relative;
-    margin-bottom: 30px;
-}
-
-.timeline-icon {
-    position: absolute;
-    left: -33px;
-    width: 30px;
-    height: 30px;
-    border-radius: 50%;
-    background: #007bff;
-    color: white;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 14px;
-    border: 3px solid white;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-}
-
-.timeline-content {
-    background: #f8f9fa;
-    padding: 15px;
-    border-radius: 4px;
-}
-
-.timeline-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 5px;
-}
-
-.timeline-time {
-    font-size: 13px;
-    color: #6c757d;
-}
-
-.timeline-notes {
-    margin-top: 10px;
-    padding-top: 10px;
-    border-top: 1px solid #dee2e6;
-    color: #666;
-    font-size: 14px;
-}
-
-.danger-zone {
-    border: 2px solid #dc3545;
-}
-
-.danger-zone h2 {
-    color: #dc3545;
-    border-bottom-color: #dc3545;
-}
-
-.modal {
-    display: none;
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: rgba(0,0,0,0.5);
-    z-index: 1000;
-    align-items: center;
-    justify-content: center;
-}
-
-.modal.active {
-    display: flex;
-}
-
-.modal-content {
-    background: white;
-    padding: 30px;
-    border-radius: 8px;
-    max-width: 500px;
-    width: 90%;
-    box-shadow: 0 4px 6px rgba(0,0,0,0.3);
-}
-
-.modal-content h3 {
-    margin-top: 0;
-    margin-bottom: 15px;
-    color: #333;
-}
-
-.modal-actions {
-    display: flex;
-    gap: 10px;
-    justify-content: flex-end;
-    margin-top: 20px;
-}
-
-.btn {
-    display: inline-block;
-    padding: 10px 20px;
-    border: none;
-    border-radius: 4px;
-    font-size: 14px;
-    font-weight: 600;
-    text-decoration: none;
-    cursor: pointer;
-    transition: background-color 0.2s;
-}
-
-.btn-primary {
-    background-color: #007bff;
-    color: white;
-}
-
-.btn-primary:hover {
-    background-color: #0056b3;
-}
-
-.btn-secondary {
-    background-color: #6c757d;
-    color: white;
-}
-
-.btn-secondary:hover {
-    background-color: #545b62;
-}
-
-.btn-danger {
-    background-color: #dc3545;
-    color: white;
-}
-
-.btn-danger:hover {
-    background-color: #c82333;
-}
-
-@media (max-width: 768px) {
-    .page-header {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 15px;
-    }
-
-    .info-grid {
-        grid-template-columns: 1fr;
-    }
-
-    .timeline {
-        padding-left: 30px;
-    }
-}
-</style>
-{% endblock %}
-
 {% block javascripts %}
 <script>
 function showCancelModal() {
-    document.getElementById('cancelModal').classList.add('active');
+    const modal = document.getElementById('cancelModal');
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
 }
 
 function hideCancelModal() {
-    document.getElementById('cancelModal').classList.remove('active');
+    const modal = document.getElementById('cancelModal');
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
 }
 
 // Close modal when clicking outside

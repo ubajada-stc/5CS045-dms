@@ -5,271 +5,93 @@
 {% block content %}
 <div class="page-header">
     <h1>All Orders</h1>
-    <div class="header-actions">
+    <div class="flex gap-2">
         <a href="{{ url('dashboard') }}" class="btn btn-secondary">Back to Dashboard</a>
     </div>
 </div>
 
 {% if orders is empty %}
     <div class="card text-center">
-        <div class="empty-state">
-            <h2>No orders found</h2>
-            <p>There are no orders in the system yet.</p>
+        <div class="py-12">
+            <h2 class="text-2xl font-semibold text-gray-700 mb-2">No orders found</h2>
+            <p class="text-gray-500 m-0">There are no orders in the system yet.</p>
         </div>
     </div>
 {% else %}
     <div class="card">
-        <table class="orders-table">
-            <thead>
-                <tr>
-                    <th>Order Number</th>
-                    <th>Customer</th>
-                    <th>Driver</th>
-                    <th>Status</th>
-                    <th>Pickup</th>
-                    <th>Delivery</th>
-                    <th>Created</th>
-                    <th>Actions</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for order in orders %}
+        <div class="overflow-x-auto">
+            <table class="table">
+                <thead>
                     <tr>
-                        <td><strong>{{ order.getOrderNumber()|e }}</strong></td>
-                        <td>{{ order.customerName ?? 'Unknown'|e }}</td>
-                        <td>
-                            {% if order.driverName %}
-                                {{ order.driverName|e }}
-                            {% else %}
-                                <span class="text-muted">Unassigned</span>
-                            {% endif %}
-                        </td>
-                        <td>
-                            {% set statusClass = 'badge-secondary' %}
-                            {% set statusLabel = order.getStatus()|capitalize %}
-
-                            {% if order.getStatus() == 'pending' %}
-                                {% set statusClass = 'badge-warning' %}
-                            {% elseif order.getStatus() == 'assigned' %}
-                                {% set statusClass = 'badge-info' %}
-                            {% elseif order.getStatus() == 'picked_up' %}
-                                {% set statusClass = 'badge-primary' %}
-                                {% set statusLabel = 'Picked Up' %}
-                            {% elseif order.getStatus() == 'in_transit' %}
-                                {% set statusClass = 'badge-primary' %}
-                                {% set statusLabel = 'In Transit' %}
-                            {% elseif order.getStatus() == 'delivered' %}
-                                {% set statusClass = 'badge-success' %}
-                            {% elseif order.getStatus() == 'cancelled' %}
-                                {% set statusClass = 'badge-danger' %}
-                            {% endif %}
-
-                            <span class="badge {{ statusClass }}">
-                                {{ statusLabel }}
-                            </span>
-                        </td>
-                        <td>
-                            <div class="address-preview">
-                                {{ order.getPickupAddress()|slice(0, 35)|e }}
-                                {% if order.getPickupAddress()|length > 35 %}...{% endif %}
-                            </div>
-                        </td>
-                        <td>
-                            <div class="address-preview">
-                                {{ order.getDeliveryAddress()|slice(0, 35)|e }}
-                                {% if order.getDeliveryAddress()|length > 35 %}...{% endif %}
-                            </div>
-                        </td>
-                        <td>
-                            {{ order.getCreatedAt()|format_datetime('M d, Y g:i A') }}
-                        </td>
-                        <td>
-                            <a href="{{ url('dispatcher/orders/view/' ~ order.getGuid()) }}" class="btn btn-secondary btn-sm">View</a>
-                        </td>
+                        <th>Order Number</th>
+                        <th>Customer</th>
+                        <th>Driver</th>
+                        <th>Status</th>
+                        <th>Pickup</th>
+                        <th>Delivery</th>
+                        <th>Created</th>
+                        <th>Actions</th>
                     </tr>
-                {% endfor %}
-            </tbody>
-        </table>
+                </thead>
+                <tbody>
+                    {% for order in orders %}
+                        <tr>
+                            <td><strong>{{ order.getOrderNumber()|e }}</strong></td>
+                            <td>{{ order.customerName ?? 'Unknown'|e }}</td>
+                            <td>
+                                {% if order.driverName %}
+                                    {{ order.driverName|e }}
+                                {% else %}
+                                    <span class="text-gray-400">Unassigned</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% set statusClass = 'badge-secondary' %}
+                                {% set statusLabel = order.getStatus()|capitalize %}
+
+                                {% if order.getStatus() == 'pending' %}
+                                    {% set statusClass = 'badge-warning' %}
+                                {% elseif order.getStatus() == 'assigned' %}
+                                    {% set statusClass = 'badge-info' %}
+                                {% elseif order.getStatus() == 'picked_up' %}
+                                    {% set statusClass = 'badge-primary' %}
+                                    {% set statusLabel = 'Picked Up' %}
+                                {% elseif order.getStatus() == 'in_transit' %}
+                                    {% set statusClass = 'badge-primary' %}
+                                    {% set statusLabel = 'In Transit' %}
+                                {% elseif order.getStatus() == 'delivered' %}
+                                    {% set statusClass = 'badge-success' %}
+                                {% elseif order.getStatus() == 'cancelled' %}
+                                    {% set statusClass = 'badge-danger' %}
+                                {% endif %}
+
+                                <span class="badge {{ statusClass }}">
+                                    {{ statusLabel }}
+                                </span>
+                            </td>
+                            <td>
+                                <div class="text-sm text-gray-600">
+                                    {{ order.getPickupAddress()|slice(0, 35)|e }}
+                                    {% if order.getPickupAddress()|length > 35 %}...{% endif %}
+                                </div>
+                            </td>
+                            <td>
+                                <div class="text-sm text-gray-600">
+                                    {{ order.getDeliveryAddress()|slice(0, 35)|e }}
+                                    {% if order.getDeliveryAddress()|length > 35 %}...{% endif %}
+                                </div>
+                            </td>
+                            <td class="text-sm">
+                                {{ order.getCreatedAt()|format_datetime('M d, Y g:i A') }}
+                            </td>
+                            <td>
+                                <a href="{{ url('dispatcher/orders/view/' ~ order.getGuid()) }}" class="btn btn-secondary btn-sm">View</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
     </div>
 {% endif %}
-{% endblock %}
-
-{% block stylesheets %}
-<style>
-.page-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 30px;
-}
-
-.page-header h1 {
-    margin: 0;
-    font-size: 28px;
-    color: #333;
-}
-
-.header-actions {
-    display: flex;
-    gap: 10px;
-}
-
-.card {
-    background: white;
-    border-radius: 8px;
-    padding: 25px;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-}
-
-.empty-state {
-    text-align: center;
-    padding: 40px 20px;
-}
-
-.empty-state h2 {
-    color: #6c757d;
-    margin-bottom: 10px;
-}
-
-.empty-state p {
-    color: #6c757d;
-}
-
-.orders-table {
-    width: 100%;
-    border-collapse: collapse;
-}
-
-.orders-table th {
-    text-align: left;
-    font-weight: 600;
-    padding: 12px;
-    background: #f8f9fa;
-    border-bottom: 2px solid #dee2e6;
-    font-size: 14px;
-}
-
-.orders-table td {
-    padding: 12px;
-    border-bottom: 1px solid #dee2e6;
-    vertical-align: middle;
-}
-
-.orders-table tr:last-child td {
-    border-bottom: none;
-}
-
-.orders-table tr:hover {
-    background-color: #f8f9fa;
-}
-
-.address-preview {
-    max-width: 250px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    font-size: 13px;
-}
-
-.text-muted {
-    color: #6c757d;
-    font-style: italic;
-}
-
-.badge {
-    display: inline-block;
-    padding: 5px 10px;
-    border-radius: 4px;
-    font-size: 12px;
-    font-weight: 600;
-}
-
-.badge-warning {
-    background-color: #ffc107;
-    color: #000;
-}
-
-.badge-info {
-    background-color: #17a2b8;
-    color: white;
-}
-
-.badge-primary {
-    background-color: #007bff;
-    color: white;
-}
-
-.badge-success {
-    background-color: #28a745;
-    color: white;
-}
-
-.badge-danger {
-    background-color: #dc3545;
-    color: white;
-}
-
-.badge-secondary {
-    background-color: #6c757d;
-    color: white;
-}
-
-.btn {
-    display: inline-block;
-    padding: 8px 16px;
-    border: none;
-    border-radius: 4px;
-    font-size: 14px;
-    font-weight: 600;
-    text-decoration: none;
-    cursor: pointer;
-    transition: background-color 0.2s;
-}
-
-.btn-primary {
-    background-color: #007bff;
-    color: white;
-}
-
-.btn-primary:hover {
-    background-color: #0056b3;
-}
-
-.btn-secondary {
-    background-color: #6c757d;
-    color: white;
-}
-
-.btn-secondary:hover {
-    background-color: #545b62;
-}
-
-.btn-sm {
-    padding: 6px 12px;
-    font-size: 13px;
-}
-
-@media (max-width: 1024px) {
-    .orders-table {
-        font-size: 12px;
-    }
-
-    .orders-table th,
-    .orders-table td {
-        padding: 8px;
-    }
-
-    .address-preview {
-        max-width: 150px;
-    }
-}
-
-@media (max-width: 768px) {
-    .page-header {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 15px;
-    }
-}
-</style>
 {% endblock %}

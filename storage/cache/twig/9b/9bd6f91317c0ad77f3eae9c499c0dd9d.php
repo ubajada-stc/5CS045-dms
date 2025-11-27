@@ -39,9 +39,9 @@ class __TwigTemplate_3609a0c3a8bf5cd71357f8fa1e761ddb extends Template
     {
         $macros = $this->macros;
         // line 1
-        yield "<footer class=\"main-footer\">
-    <div class=\"container\">
-        <p>&copy; ";
+        yield "<footer class=\"bg-white border-t border-gray-200 mt-auto\">
+    <div class=\"container mx-auto px-4 py-4 max-w-7xl\">
+        <p class=\"text-center text-gray-600 text-sm m-0\">&copy; ";
         // line 3
         yield $this->env->getRuntime('Twig\Runtime\EscaperRuntime')->escape($this->extensions['Twig\Extension\CoreExtension']->formatDate("now", "Y"), "html", null, true);
         yield " ";
@@ -79,9 +79,9 @@ class __TwigTemplate_3609a0c3a8bf5cd71357f8fa1e761ddb extends Template
 
     public function getSourceContext(): Source
     {
-        return new Source("<footer class=\"main-footer\">
-    <div class=\"container\">
-        <p>&copy; {{ \"now\"|date(\"Y\") }} {{ app_name }} - Delivery Management System. All rights reserved.</p>
+        return new Source("<footer class=\"bg-white border-t border-gray-200 mt-auto\">
+    <div class=\"container mx-auto px-4 py-4 max-w-7xl\">
+        <p class=\"text-center text-gray-600 text-sm m-0\">&copy; {{ \"now\"|date(\"Y\") }} {{ app_name }} - Delivery Management System. All rights reserved.</p>
     </div>
 </footer>
 ", "partials/footer.twig", "C:\\wamp64\\www\\dms\\src\\Views\\partials\\footer.twig");

@@ -52,46 +52,55 @@ class __TwigTemplate_6e40e0b4f49de1eeff464891741e022d extends Template
         // line 6
         yield from $this->unwrap()->yieldBlock('title', $context, $blocks);
         yield "</title>
-    <link rel=\"stylesheet\" href=\"";
-        // line 7
-        yield $this->env->getRuntime('Twig\Runtime\EscaperRuntime')->escape($this->env->getFunction('asset')->getCallable()("css/style.css"), "html", null, true);
-        yield "\">
+
     ";
-        // line 8
-        yield from $this->unwrap()->yieldBlock('stylesheets', $context, $blocks);
         // line 9
-        yield "</head>
-<body>
+        yield "    <link rel=\"stylesheet\" href=\"";
+        yield $this->env->getRuntime('Twig\Runtime\EscaperRuntime')->escape($this->env->getFunction('asset')->getCallable()("css/output.css"), "html", null, true);
+        yield "\">
+
     ";
-        // line 11
-        yield from $this->load("partials/header.twig", 11)->unwrap()->yield($context);
         // line 12
-        yield "
-    <main class=\"container\">
-        ";
-        // line 14
-        yield from $this->load("partials/flash-messages.twig", 14)->unwrap()->yield($context);
-        // line 15
-        yield "
-        ";
+        yield "    <link rel=\"preconnect\" href=\"https://fonts.googleapis.com\">
+    <link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin>
+    <link href=\"https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap\" rel=\"stylesheet\">
+
+    ";
         // line 16
-        yield from $this->unwrap()->yieldBlock('content', $context, $blocks);
+        yield from $this->unwrap()->yieldBlock('stylesheets', $context, $blocks);
         // line 17
+        yield "</head>
+<body class=\"bg-gray-50 min-h-screen flex flex-col\">
+    ";
+        // line 19
+        yield from $this->load("partials/header.twig", 19)->unwrap()->yield($context);
+        // line 20
+        yield "
+    <main class=\"flex-1 container mx-auto px-4 py-6 max-w-7xl\">
+        ";
+        // line 22
+        yield from $this->load("partials/flash-messages.twig", 22)->unwrap()->yield($context);
+        // line 23
+        yield "
+        ";
+        // line 24
+        yield from $this->unwrap()->yieldBlock('content', $context, $blocks);
+        // line 25
         yield "    </main>
 
     ";
-        // line 19
-        yield from $this->load("partials/footer.twig", 19)->unwrap()->yield($context);
-        // line 20
+        // line 27
+        yield from $this->load("partials/footer.twig", 27)->unwrap()->yield($context);
+        // line 28
         yield "
     <script src=\"";
-        // line 21
+        // line 29
         yield $this->env->getRuntime('Twig\Runtime\EscaperRuntime')->escape($this->env->getFunction('asset')->getCallable()("js/main.js"), "html", null, true);
         yield "\"></script>
     ";
-        // line 22
+        // line 30
         yield from $this->unwrap()->yieldBlock('javascripts', $context, $blocks);
-        // line 23
+        // line 31
         yield "</body>
 </html>
 ";
@@ -110,7 +119,7 @@ class __TwigTemplate_6e40e0b4f49de1eeff464891741e022d extends Template
         yield from [];
     }
 
-    // line 8
+    // line 16
     /**
      * @return iterable<null|scalar|\Stringable>
      */
@@ -120,7 +129,7 @@ class __TwigTemplate_6e40e0b4f49de1eeff464891741e022d extends Template
         yield from [];
     }
 
-    // line 16
+    // line 24
     /**
      * @return iterable<null|scalar|\Stringable>
      */
@@ -130,7 +139,7 @@ class __TwigTemplate_6e40e0b4f49de1eeff464891741e022d extends Template
         yield from [];
     }
 
-    // line 22
+    // line 30
     /**
      * @return iterable<null|scalar|\Stringable>
      */
@@ -161,7 +170,7 @@ class __TwigTemplate_6e40e0b4f49de1eeff464891741e022d extends Template
      */
     public function getDebugInfo(): array
     {
-        return array (  134 => 22,  124 => 16,  114 => 8,  102 => 6,  95 => 23,  93 => 22,  89 => 21,  86 => 20,  84 => 19,  80 => 17,  78 => 16,  75 => 15,  73 => 14,  69 => 12,  67 => 11,  63 => 9,  61 => 8,  57 => 7,  53 => 6,  46 => 1,);
+        return array (  143 => 30,  133 => 24,  123 => 16,  111 => 6,  104 => 31,  102 => 30,  98 => 29,  95 => 28,  93 => 27,  89 => 25,  87 => 24,  84 => 23,  82 => 22,  78 => 20,  76 => 19,  72 => 17,  70 => 16,  64 => 12,  58 => 9,  53 => 6,  46 => 1,);
     }
 
     public function getSourceContext(): Source
@@ -172,13 +181,21 @@ class __TwigTemplate_6e40e0b4f49de1eeff464891741e022d extends Template
     <meta charset=\"UTF-8\">
     <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">
     <title>{% block title %}{{ app_name }} - Delivery Management System{% endblock %}</title>
-    <link rel=\"stylesheet\" href=\"{{ asset('css/style.css') }}\">
+
+    {# Tailwind CSS #}
+    <link rel=\"stylesheet\" href=\"{{ asset('css/output.css') }}\">
+
+    {# Google Fonts - Inter #}
+    <link rel=\"preconnect\" href=\"https://fonts.googleapis.com\">
+    <link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin>
+    <link href=\"https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap\" rel=\"stylesheet\">
+
     {% block stylesheets %}{% endblock %}
 </head>
-<body>
+<body class=\"bg-gray-50 min-h-screen flex flex-col\">
     {% include 'partials/header.twig' %}
 
-    <main class=\"container\">
+    <main class=\"flex-1 container mx-auto px-4 py-6 max-w-7xl\">
         {% include 'partials/flash-messages.twig' %}
 
         {% block content %}{% endblock %}

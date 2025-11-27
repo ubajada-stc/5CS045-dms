@@ -9,7 +9,7 @@
 
 <!-- Statistics Grid -->
 <div class="stats-grid">
-    <div class="stat-card pending">
+    <div class="stat-card border-l-4 border-warning-500">
         <div class="stat-icon">⏳</div>
         <div class="stat-content">
             <h3>{{ pendingCount }}</h3>
@@ -17,7 +17,7 @@
         </div>
     </div>
 
-    <div class="stat-card active">
+    <div class="stat-card border-l-4 border-primary-500">
         <div class="stat-icon">🚚</div>
         <div class="stat-content">
             <h3>{{ activeCount }}</h3>
@@ -25,7 +25,7 @@
         </div>
     </div>
 
-    <div class="stat-card completed">
+    <div class="stat-card border-l-4 border-success-500">
         <div class="stat-icon">✓</div>
         <div class="stat-content">
             <h3>{{ completedTodayCount }}</h3>
@@ -33,7 +33,7 @@
         </div>
     </div>
 
-    <div class="stat-card available">
+    <div class="stat-card border-l-4 border-info-500">
         <div class="stat-icon">👥</div>
         <div class="stat-content">
             <h3>{{ availableDriversCount }}</h3>
@@ -44,154 +44,160 @@
 
 <!-- Pending Orders Requiring Assignment -->
 <div class="card">
-    <div class="card-header-section">
-        <h2>Pending Orders Requiring Assignment</h2>
+    <div class="flex justify-between items-center mb-6">
+        <h2 class="text-xl font-semibold text-gray-800 m-0">Pending Orders Requiring Assignment</h2>
         <a href="{{ url('dispatcher/orders/pending') }}" class="btn btn-secondary btn-sm">View All</a>
     </div>
 
     {% if recentPending is empty %}
-        <div class="empty-state">
-            <p>No pending orders at the moment.</p>
+        <div class="text-center py-8 text-gray-500">
+            <p class="m-0">No pending orders at the moment.</p>
         </div>
     {% else %}
-        <table class="orders-table">
-            <thead>
-                <tr>
-                    <th>Order Number</th>
-                    <th>Customer</th>
-                    <th>Pickup</th>
-                    <th>Pickup Time</th>
-                    <th>Delivery</th>
-                    <th>Delivery Time</th>
-                    <th>Actions</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for order in recentPending %}
+        <div class="overflow-x-auto">
+            <table class="table">
+                <thead>
                     <tr>
-                        <td><strong>{{ order.getOrderNumber()|e }}</strong></td>
-                        <td>{{ order.customerName ?? 'Unknown'|e }}</td>
-                        <td>
-                            <div class="address-preview">
-                                {{ order.getPickupAddress()|slice(0, 30)|e }}
-                                {% if order.getPickupAddress()|length > 30 %}...{% endif %}
-                            </div>
-                        </td>
-                        <td>
-                            {% if order.getScheduledPickupTime() %}
-                                {{ order.getScheduledPickupTime()|format_datetime('M d, g:i A') }}
-                            {% else %}
-                                <span style="color: #999;">Not scheduled</span>
-                            {% endif %}
-                        </td>
-                        <td>
-                            <div class="address-preview">
-                                {{ order.getDeliveryAddress()|slice(0, 30)|e }}
-                                {% if order.getDeliveryAddress()|length > 30 %}...{% endif %}
-                            </div>
-                        </td>
-                        <td>
-                            {% if order.getScheduledDeliveryTime() %}
-                                {{ order.getScheduledDeliveryTime()|format_datetime('M d, g:i A') }}
-                            {% else %}
-                                <span style="color: #999;">Not scheduled</span>
-                            {% endif %}
-                        </td>
-                        <td>
-                            <a href="{{ url('dispatcher/orders/view/' ~ order.getGuid()) }}" class="btn btn-primary btn-sm">Assign</a>
-                        </td>
+                        <th>Order Number</th>
+                        <th>Customer</th>
+                        <th>Pickup</th>
+                        <th>Pickup Time</th>
+                        <th>Delivery</th>
+                        <th>Delivery Time</th>
+                        <th>Actions</th>
                     </tr>
-                {% endfor %}
-            </tbody>
-        </table>
+                </thead>
+                <tbody>
+                    {% for order in recentPending %}
+                        <tr>
+                            <td><strong>{{ order.getOrderNumber()|e }}</strong></td>
+                            <td>{{ order.customerName ?? 'Unknown'|e }}</td>
+                            <td>
+                                <div class="text-sm text-gray-600">
+                                    {{ order.getPickupAddress()|slice(0, 30)|e }}
+                                    {% if order.getPickupAddress()|length > 30 %}...{% endif %}
+                                </div>
+                            </td>
+                            <td>
+                                {% if order.getScheduledPickupTime() %}
+                                    {{ order.getScheduledPickupTime()|format_datetime('M d, g:i A') }}
+                                {% else %}
+                                    <span class="text-gray-400">Not scheduled</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="text-sm text-gray-600">
+                                    {{ order.getDeliveryAddress()|slice(0, 30)|e }}
+                                    {% if order.getDeliveryAddress()|length > 30 %}...{% endif %}
+                                </div>
+                            </td>
+                            <td>
+                                {% if order.getScheduledDeliveryTime() %}
+                                    {{ order.getScheduledDeliveryTime()|format_datetime('M d, g:i A') }}
+                                {% else %}
+                                    <span class="text-gray-400">Not scheduled</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a href="{{ url('dispatcher/orders/view/' ~ order.getGuid()) }}" class="btn btn-primary btn-sm">Assign</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
     {% endif %}
 </div>
 
 <!-- Active Deliveries -->
 <div class="card">
-    <div class="card-header-section">
-        <h2>Active Deliveries</h2>
+    <div class="flex justify-between items-center mb-6">
+        <h2 class="text-xl font-semibold text-gray-800 m-0">Active Deliveries</h2>
         <a href="{{ url('dispatcher/orders') }}" class="btn btn-secondary btn-sm">View All</a>
     </div>
 
     {% if recentActive is empty %}
-        <div class="empty-state">
-            <p>No active deliveries at the moment.</p>
+        <div class="text-center py-8 text-gray-500">
+            <p class="m-0">No active deliveries at the moment.</p>
         </div>
     {% else %}
-        <table class="orders-table">
-            <thead>
-                <tr>
-                    <th>Order Number</th>
-                    <th>Driver</th>
-                    <th>Status</th>
-                    <th>Pickup → Delivery</th>
-                    <th>Actions</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for order in recentActive %}
+        <div class="overflow-x-auto">
+            <table class="table">
+                <thead>
                     <tr>
-                        <td><strong>{{ order.getOrderNumber()|e }}</strong></td>
-                        <td>{{ order.driverName ?? 'Unassigned'|e }}</td>
-                        <td>
-                            {% set statusClass = 'badge-secondary' %}
-                            {% set statusLabel = order.getStatus()|capitalize %}
-
-                            {% if order.getStatus() == 'assigned' %}
-                                {% set statusClass = 'badge-info' %}
-                            {% elseif order.getStatus() == 'picked_up' %}
-                                {% set statusClass = 'badge-primary' %}
-                                {% set statusLabel = 'Picked Up' %}
-                            {% elseif order.getStatus() == 'in_transit' %}
-                                {% set statusClass = 'badge-warning' %}
-                                {% set statusLabel = 'In Transit' %}
-                            {% endif %}
-
-                            <span class="badge {{ statusClass }}">
-                                {{ statusLabel }}
-                            </span>
-                        </td>
-                        <td>
-                            <div class="route-preview">
-                                {{ order.getPickupAddress()|slice(0, 20)|e }}...
-                                →
-                                {{ order.getDeliveryAddress()|slice(0, 20)|e }}...
-                            </div>
-                        </td>
-                        <td>
-                            <a href="{{ url('dispatcher/orders/view/' ~ order.getGuid()) }}" class="btn btn-secondary btn-sm">View</a>
-                        </td>
+                        <th>Order Number</th>
+                        <th>Driver</th>
+                        <th>Status</th>
+                        <th>Pickup → Delivery</th>
+                        <th>Actions</th>
                     </tr>
-                {% endfor %}
-            </tbody>
-        </table>
+                </thead>
+                <tbody>
+                    {% for order in recentActive %}
+                        <tr>
+                            <td><strong>{{ order.getOrderNumber()|e }}</strong></td>
+                            <td>{{ order.driverName ?? 'Unassigned'|e }}</td>
+                            <td>
+                                {% set statusClass = 'badge-secondary' %}
+                                {% set statusLabel = order.getStatus()|capitalize %}
+
+                                {% if order.getStatus() == 'assigned' %}
+                                    {% set statusClass = 'badge-info' %}
+                                {% elseif order.getStatus() == 'picked_up' %}
+                                    {% set statusClass = 'badge-primary' %}
+                                    {% set statusLabel = 'Picked Up' %}
+                                {% elseif order.getStatus() == 'in_transit' %}
+                                    {% set statusClass = 'badge-warning' %}
+                                    {% set statusLabel = 'In Transit' %}
+                                {% endif %}
+
+                                <span class="badge {{ statusClass }}">
+                                    {{ statusLabel }}
+                                </span>
+                            </td>
+                            <td>
+                                <div class="text-sm text-gray-600">
+                                    {{ order.getPickupAddress()|slice(0, 20)|e }}...
+                                    →
+                                    {{ order.getDeliveryAddress()|slice(0, 20)|e }}...
+                                </div>
+                            </td>
+                            <td>
+                                <a href="{{ url('dispatcher/orders/view/' ~ order.getGuid()) }}" class="btn btn-secondary btn-sm">View</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
     {% endif %}
 </div>
 
 <!-- Available Drivers -->
 <div class="card">
-    <div class="card-header-section">
-        <h2>Available Drivers</h2>
+    <div class="flex justify-between items-center mb-6">
+        <h2 class="text-xl font-semibold text-gray-800 m-0">Available Drivers</h2>
         <a href="{{ url('dispatcher/drivers') }}" class="btn btn-secondary btn-sm">View All</a>
     </div>
 
     {% if availableDrivers is empty %}
-        <div class="empty-state">
-            <p>No available drivers at the moment.</p>
+        <div class="text-center py-8 text-gray-500">
+            <p class="m-0">No available drivers at the moment.</p>
         </div>
     {% else %}
-        <div class="drivers-grid">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {% for driver in availableDrivers|slice(0, 6) %}
-                <div class="driver-card">
-                    <div class="driver-info">
-                        <strong>{{ driver.getFullName()|e }}</strong>
-                        <p>{{ driver.getVehicleType() ?: 'Unknown'|e }} - {{ driver.getVehiclePlate() ?: ''|e }}</p>
-                        <div class="driver-stats">
-                            <span>📦 {{ driver.getTotalDeliveries() }} deliveries</span>
+                <div class="bg-gray-50 rounded-lg p-4 border border-gray-200 hover:border-primary-300 transition-colors">
+                    <div class="flex justify-between items-start mb-2">
+                        <div class="flex-1">
+                            <strong class="text-gray-800 block mb-1">{{ driver.getFullName()|e }}</strong>
+                            <p class="text-sm text-gray-600 m-0">{{ driver.getVehicleType() ?: 'Unknown'|e }} - {{ driver.getVehiclePlate() ?: ''|e }}</p>
                         </div>
+                        <span class="badge badge-success ml-2">Available</span>
                     </div>
-                    <span class="badge badge-success">Available</span>
+                    <div class="text-sm text-gray-500 mt-2">
+                        <span>📦 {{ driver.getTotalDeliveries() }} deliveries</span>
+                    </div>
                 </div>
             {% endfor %}
         </div>

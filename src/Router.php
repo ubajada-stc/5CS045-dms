@@ -113,6 +113,14 @@ class Router
         }
         $uri = rawurldecode($uri);
 
+        // Remove /dms prefix if present (for WAMP subdirectory installations)
+        if (strpos($uri, '/dms') === 0) {
+            $uri = substr($uri, 4); // Remove '/dms'
+            if (empty($uri)) {
+                $uri = '/'; // If URI becomes empty, set it to root
+            }
+        }
+
         // Debug logging in development
         if ($_ENV['APP_ENV'] === 'development') {
             error_log("Router Debug - Method: $httpMethod, URI: $uri");

@@ -1,25 +1,105 @@
-<nav class="main-nav">
-    <ul>
-        <li><a href="{{ url('dashboard') }}">Dashboard</a></li>
+{# Desktop Navigation #}
+<nav class="hidden md:flex items-center gap-6">
+    <ul class="flex items-center gap-6 m-0 p-0 list-none">
+        <li><a href="{{ url('dashboard') }}" class="text-gray-700 hover:text-primary-600 no-underline font-medium transition-colors">Dashboard</a></li>
 
         {% if current_user.role == 'customer' %}
-            <li><a href="{{ url('orders') }}">My Orders</a></li>
-            <li><a href="{{ url('addresses') }}">My Addresses</a></li>
+            <li><a href="{{ url('orders') }}" class="text-gray-700 hover:text-primary-600 no-underline font-medium transition-colors">My Orders</a></li>
+            <li><a href="{{ url('addresses') }}" class="text-gray-700 hover:text-primary-600 no-underline font-medium transition-colors">My Addresses</a></li>
         {% endif %}
 
         {% if current_user.role == 'driver' %}
-            <li><a href="{{ url('deliveries') }}">My Deliveries</a></li>
-            <li><a href="{{ url('availability') }}">Availability</a></li>
+            <li><a href="{{ url('deliveries') }}" class="text-gray-700 hover:text-primary-600 no-underline font-medium transition-colors">My Deliveries</a></li>
+            <li><a href="{{ url('availability') }}" class="text-gray-700 hover:text-primary-600 no-underline font-medium transition-colors">Availability</a></li>
         {% endif %}
 
         {% if current_user.role == 'dispatcher' %}
-            <li><a href="{{ url('dispatcher/orders/pending') }}">Pending Orders</a></li>
-            <li><a href="{{ url('dispatcher/orders') }}">All Orders</a></li>
-            <li><a href="{{ url('dispatcher/drivers') }}">Drivers</a></li>
-            <li><a href="{{ url('dispatcher/customers') }}">Customers</a></li>
+            <li><a href="{{ url('dispatcher/orders/pending') }}" class="text-gray-700 hover:text-primary-600 no-underline font-medium transition-colors">Pending Orders</a></li>
+            <li><a href="{{ url('dispatcher/orders') }}" class="text-gray-700 hover:text-primary-600 no-underline font-medium transition-colors">All Orders</a></li>
+            <li><a href="{{ url('dispatcher/drivers') }}" class="text-gray-700 hover:text-primary-600 no-underline font-medium transition-colors">Drivers</a></li>
+            <li><a href="{{ url('dispatcher/customers') }}" class="text-gray-700 hover:text-primary-600 no-underline font-medium transition-colors">Customers</a></li>
         {% endif %}
 
-        <li><a href="{{ url('profile') }}">Profile</a></li>
-        <li><a href="{{ url('logout') }}">Logout</a></li>
+        {# User Avatar Dropdown #}
+        <li class="dropdown">
+            <div class="dropdown-toggle {% if current_user.role == 'customer' %}user-avatar-customer{% elseif current_user.role == 'driver' %}user-avatar-driver{% else %}user-avatar-dispatcher{% endif %}" id="userMenuToggle" aria-haspopup="true" aria-expanded="false">
+                {{ current_user.name|initials }}
+            </div>
+
+            <div class="dropdown-menu" id="userMenuDropdown" role="menu">
+                <div class="dropdown-header">
+                    <p class="font-semibold text-gray-800 m-0 mb-1">{{ current_user.name }}</p>
+                    <p class="text-xs text-gray-600 m-0">{{ current_user.email }}</p>
+                    <span class="inline-block mt-2 px-2 py-1 text-xs font-semibold rounded bg-{{ current_user.role == 'customer' ? 'primary' : (current_user.role == 'driver' ? 'success' : 'warning') }}-100 text-{{ current_user.role == 'customer' ? 'primary' : (current_user.role == 'driver' ? 'success' : 'warning') }}-700">
+                        {{ current_user.role|capitalize }}
+                    </span>
+                </div>
+
+                <div class="dropdown-divider"></div>
+
+                <a href="{{ url('profile') }}" class="dropdown-item">Profile</a>
+
+                <div class="dropdown-divider"></div>
+
+                <a href="{{ url('logout') }}" class="dropdown-item-danger">Log Out</a>
+            </div>
+        </li>
     </ul>
 </nav>
+
+{# Mobile Menu Toggle #}
+<button class="mobile-menu-toggle" id="mobileMenuToggle" aria-label="Open menu">
+    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+    </svg>
+</button>
+
+{# Mobile Menu Overlay #}
+<div class="mobile-menu-overlay" id="mobileMenuOverlay"></div>
+
+{# Mobile Slide-out Menu #}
+<div class="mobile-menu" id="mobileMenu">
+    <div class="mobile-menu-header">
+        <div>
+            <p class="font-semibold text-gray-800 m-0">{{ current_user.name }}</p>
+            <p class="text-xs text-gray-600 m-0 mt-1">{{ current_user.email }}</p>
+            <span class="inline-block mt-2 px-2 py-1 text-xs font-semibold rounded bg-{{ current_user.role == 'customer' ? 'primary' : (current_user.role == 'driver' ? 'success' : 'warning') }}-100 text-{{ current_user.role == 'customer' ? 'primary' : (current_user.role == 'driver' ? 'success' : 'warning') }}-700">
+                {{ current_user.role|capitalize }}
+            </span>
+        </div>
+        <button class="mobile-menu-close" id="mobileMenuClose" aria-label="Close menu">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+            </svg>
+        </button>
+    </div>
+
+    <nav class="mobile-menu-nav">
+        <a href="{{ url('dashboard') }}" class="mobile-menu-item">Dashboard</a>
+
+        {% if current_user.role == 'customer' %}
+            <a href="{{ url('orders') }}" class="mobile-menu-item">My Orders</a>
+            <a href="{{ url('addresses') }}" class="mobile-menu-item">My Addresses</a>
+        {% endif %}
+
+        {% if current_user.role == 'driver' %}
+            <a href="{{ url('deliveries') }}" class="mobile-menu-item">My Deliveries</a>
+            <a href="{{ url('availability') }}" class="mobile-menu-item">Availability</a>
+        {% endif %}
+
+        {% if current_user.role == 'dispatcher' %}
+            <a href="{{ url('dispatcher/orders/pending') }}" class="mobile-menu-item">Pending Orders</a>
+            <a href="{{ url('dispatcher/orders') }}" class="mobile-menu-item">All Orders</a>
+            <a href="{{ url('dispatcher/drivers') }}" class="mobile-menu-item">Drivers</a>
+            <a href="{{ url('dispatcher/customers') }}" class="mobile-menu-item">Customers</a>
+        {% endif %}
+
+        <div class="border-t border-gray-200 my-4"></div>
+
+        <a href="{{ url('profile') }}" class="mobile-menu-item">Profile</a>
+
+        <div class="border-t border-gray-200 my-4"></div>
+
+        <a href="{{ url('logout') }}" class="mobile-menu-item text-danger-600">Log Out</a>
+    </nav>
+</div>

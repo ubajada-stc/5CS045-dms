@@ -8,259 +8,72 @@
     <a href="{{ url('dispatcher/drivers') }}" class="btn btn-secondary">Back to Drivers</a>
 </div>
 
-<div class="form-container">
-    <div class="card">
-        <h2>Driver Information</h2>
-        <form method="POST" action="{{ url('dispatcher/drivers/create') }}">
-            <h3>Personal Information</h3>
+<div class="card max-w-2xl mx-auto">
+    <h2 class="text-xl font-semibold text-gray-800 m-0 mb-5 pb-2.5 border-b-2 border-primary-500">Driver Information</h2>
+    <form method="POST" action="{{ url('dispatcher/drivers/create') }}">
+        <h3 class="text-lg font-semibold text-gray-700 mb-4">Personal Information</h3>
 
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
             <div class="form-group">
-                <label for="full_name">Full Name *</label>
-                <input
-                    type="text"
-                    id="full_name"
-                    name="full_name"
-                    class="form-control"
-                    placeholder="Enter driver's full name"
-                    value="{{ _post.full_name ?? '' }}"
-                    required
-                >
+                <label for="full_name" class="form-label">Full Name *</label>
+                <input type="text" id="full_name" name="full_name" class="form-control"
+                    placeholder="Enter driver's full name" value="{{ _post.full_name ?? '' }}" required>
             </div>
 
             <div class="form-group">
-                <label for="email">Email Address *</label>
-                <input
-                    type="email"
-                    id="email"
-                    name="email"
-                    class="form-control"
-                    placeholder="Enter driver's email"
-                    value="{{ _post.email ?? '' }}"
-                    required
-                >
-                <small>This will be used for login</small>
+                <label for="email" class="form-label">Email Address *</label>
+                <input type="email" id="email" name="email" class="form-control"
+                    placeholder="Enter driver's email" value="{{ _post.email ?? '' }}" required>
+                <small class="form-text">This will be used for login</small>
             </div>
 
             <div class="form-group">
-                <label for="phone">Phone Number *</label>
-                <input
-                    type="tel"
-                    id="phone"
-                    name="phone"
-                    class="form-control"
-                    placeholder="e.g., +1234567890"
-                    value="{{ _post.phone ?? '' }}"
-                    required
-                >
-            </div>
-
-            <h3 style="margin-top: 30px;">Vehicle Information</h3>
-
-            <div class="form-group">
-                <label for="vehicle_type">Vehicle Type *</label>
-                <input
-                    type="text"
-                    id="vehicle_type"
-                    name="vehicle_type"
-                    class="form-control"
-                    placeholder="e.g., Van, Truck, Motorcycle"
-                    value="{{ _post.vehicle_type ?? '' }}"
-                    required
-                >
+                <label for="phone" class="form-label">Phone Number</label>
+                <input type="tel" id="phone" name="phone" class="form-control"
+                    placeholder="Enter phone number" value="{{ _post.phone ?? '' }}">
             </div>
 
             <div class="form-group">
-                <label for="vehicle_plate">Vehicle Plate Number *</label>
-                <input
-                    type="text"
-                    id="vehicle_plate"
-                    name="vehicle_plate"
-                    class="form-control"
-                    placeholder="e.g., ABC-1234"
-                    value="{{ _post.vehicle_plate ?? '' }}"
-                    required
-                >
+                <label for="password" class="form-label">Password *</label>
+                <input type="password" id="password" name="password" class="form-control"
+                    placeholder="Enter password (min. 6 characters)" required minlength="6">
+                <small class="form-text">Minimum 6 characters</small>
             </div>
 
             <div class="form-group">
-                <label for="license_number">Driver License Number *</label>
-                <input
-                    type="text"
-                    id="license_number"
-                    name="license_number"
-                    class="form-control"
-                    placeholder="Enter license number"
-                    value="{{ _post.license_number ?? '' }}"
-                    required
-                >
+                <label for="confirm_password" class="form-label">Confirm Password *</label>
+                <input type="password" id="confirm_password" name="confirm_password" class="form-control"
+                    placeholder="Re-enter password" required minlength="6">
+                <small class="form-text">Must match the password above</small>
             </div>
+        </div>
 
-            <h3 style="margin-top: 30px;">Account Credentials</h3>
+        <h3 class="text-lg font-semibold text-gray-700 mb-4 mt-6">Vehicle Information</h3>
 
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
             <div class="form-group">
-                <label for="password">Password *</label>
-                <input
-                    type="password"
-                    id="password"
-                    name="password"
-                    class="form-control"
-                    placeholder="Enter password (min. 8 characters)"
-                    minlength="8"
-                    required
-                >
-                <small>Minimum 8 characters</small>
+                <label for="vehicle_type" class="form-label">Vehicle Type *</label>
+                <input type="text" id="vehicle_type" name="vehicle_type" class="form-control"
+                    placeholder="e.g., Van, Truck, Motorcycle" value="{{ _post.vehicle_type ?? '' }}" required>
             </div>
 
             <div class="form-group">
-                <label for="confirm_password">Confirm Password *</label>
-                <input
-                    type="password"
-                    id="confirm_password"
-                    name="confirm_password"
-                    class="form-control"
-                    placeholder="Confirm password"
-                    minlength="8"
-                    required
-                >
+                <label for="vehicle_plate" class="form-label">Vehicle Plate Number *</label>
+                <input type="text" id="vehicle_plate" name="vehicle_plate" class="form-control"
+                    placeholder="e.g., ABC-1234" value="{{ _post.vehicle_plate ?? '' }}" required>
             </div>
 
-            <div class="form-actions">
-                <button type="submit" class="btn btn-primary">Create Driver</button>
-                <a href="{{ url('dispatcher/drivers') }}" class="btn btn-secondary">Cancel</a>
+            <div class="form-group">
+                <label for="license_number" class="form-label">Driver License Number *</label>
+                <input type="text" id="license_number" name="license_number" class="form-control"
+                    placeholder="Enter license number" value="{{ _post.license_number ?? '' }}" required>
             </div>
-        </form>
-    </div>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Create Driver</button>
+            <a href="{{ url('dispatcher/drivers') }}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
 </div>
-{% endblock %}
-
-{% block stylesheets %}
-<style>
-.page-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 30px;
-}
-
-.page-header h1 {
-    margin: 0;
-    font-size: 28px;
-    color: #333;
-}
-
-.form-container {
-    max-width: 700px;
-    margin: 0 auto;
-}
-
-.card {
-    background: white;
-    border-radius: 8px;
-    padding: 30px;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-}
-
-.card h2 {
-    margin-top: 0;
-    margin-bottom: 20px;
-    color: #333;
-    border-bottom: 2px solid #e0e0e0;
-    padding-bottom: 10px;
-}
-
-h3 {
-    color: #555;
-    margin-bottom: 20px;
-    padding-bottom: 10px;
-    border-bottom: 1px solid #e0e0e0;
-}
-
-.form-group {
-    margin-bottom: 20px;
-}
-
-.form-group label {
-    display: block;
-    margin-bottom: 8px;
-    font-weight: 600;
-    color: #333;
-    font-size: 14px;
-}
-
-.form-control {
-    width: 100%;
-    padding: 10px 12px;
-    border: 1px solid #dee2e6;
-    border-radius: 4px;
-    font-size: 14px;
-    font-family: inherit;
-}
-
-.form-control:focus {
-    outline: none;
-    border-color: #007bff;
-    box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
-}
-
-.form-group small {
-    display: block;
-    margin-top: 5px;
-    color: #6c757d;
-    font-size: 13px;
-}
-
-.form-actions {
-    display: flex;
-    gap: 10px;
-    margin-top: 30px;
-    padding-top: 20px;
-    border-top: 2px solid #e0e0e0;
-}
-
-.btn {
-    display: inline-block;
-    padding: 10px 20px;
-    border: none;
-    border-radius: 4px;
-    font-size: 14px;
-    font-weight: 600;
-    text-decoration: none;
-    cursor: pointer;
-    transition: background-color 0.2s;
-}
-
-.btn-primary {
-    background-color: #007bff;
-    color: white;
-}
-
-.btn-primary:hover {
-    background-color: #0056b3;
-}
-
-.btn-secondary {
-    background-color: #6c757d;
-    color: white;
-}
-
-.btn-secondary:hover {
-    background-color: #545b62;
-}
-
-@media (max-width: 768px) {
-    .page-header {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 15px;
-    }
-
-    .form-actions {
-        flex-direction: column;
-    }
-
-    .form-actions .btn {
-        width: 100%;
-    }
-}
-</style>
 {% endblock %}
