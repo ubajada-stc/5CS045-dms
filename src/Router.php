@@ -94,6 +94,11 @@ class Router
         $r->addRoute('POST', '/dispatcher/customers/delete/{userGuid}', ['App\Controllers\DispatcherController', 'deleteCustomer']);
         $r->addRoute('GET', '/dispatcher/customers/change-password/{userGuid}', ['App\Controllers\DispatcherController', 'changeCustomerPasswordForm']);
         $r->addRoute('POST', '/dispatcher/customers/change-password/{userGuid}', ['App\Controllers\DispatcherController', 'changeCustomerPassword']);
+
+        // Notification API routes
+        $r->addRoute('GET', '/notifications/unread', ['App\Controllers\NotificationController', 'getUnread']);
+        $r->addRoute('POST', '/notifications/mark-read/{guid}', ['App\Controllers\NotificationController', 'markAsRead']);
+        $r->addRoute('POST', '/notifications/mark-all-read', ['App\Controllers\NotificationController', 'markAllAsRead']);
     }
 
     /**
