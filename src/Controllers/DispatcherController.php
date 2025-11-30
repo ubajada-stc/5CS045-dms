@@ -100,7 +100,7 @@ class DispatcherController
         requireAuth();
         requireRole('dispatcher');
 
-        $order = $this->orderRepository->findByGuid($guid);
+        $order = $this->orderRepository->findByGuidWithDetails($guid);
 
         if (!$order) {
             setFlash('error', 'Order not found.');

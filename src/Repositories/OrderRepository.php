@@ -159,22 +159,61 @@ class OrderRepository
     }
 
     /**
+     * Find order by GUID with full details (customer and driver names)
+     */
+    public function findByGuidWithDetails(string $guid): ?Order
+    {
+        $sql = "SELECT o.*,
+                       c.full_name as customer_name, c.email as customer_email,
+                       d.full_name as driver_name, d.email as driver_email,
+                       disp.full_name as dispatcher_name
+                FROM orders o
+                LEFT JOIN users c ON o.customer_id = c.id
+                LEFT JOIN users d ON o.driver_id = d.id
+                LEFT JOIN users disp ON o.dispatcher_id = disp.id
+                WHERE o.guid = :guid
+                LIMIT 1";
+
+        try {
+            $stmt = $this->db->prepare($sql);
+            $stmt->execute([':guid' => $guid]);
+
+            $data = $stmt->fetch();
+
+            if ($data) {
+                $order = Order::fromArray($data);
+                // Add customer, driver, and dispatcher names as properties for easy access in views
+                $order->customerName = $data['customer_name'] ?? null;
+                $order->driverName = $data['driver_name'] ?? null;
+                $order->dispatcherName = $data['dispatcher_name'] ?? null;
+                return $order;
+            }
+
+            return null;
+
+        } catch (\PDOException $e) {
+            error_log("Error finding order by GUID with details: " . $e->getMessage());
+            return null;
+        }
+    }
+
+    /**
      * Find order by order number
      */
     public function findByOrderNumber(string $orderNumber): ?Order
     {
         $sql = "SELECT * FROM orders WHERE order_number = :order_number LIMIT 1";
-        
+
         try {
             $stmt = $this->db->prepare($sql);
             $stmt->execute([':order_number' => $orderNumber]);
-            
+
             $data = $stmt->fetch();
-            
+
             if ($data) {
                 return Order::fromArray($data);
             }
-            
+
             return null;
 
         } catch (\PDOException $e) {
