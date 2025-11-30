@@ -754,6 +754,13 @@ if (pickupSelect) {
             document.getElementById('pickup_lng').value = option.dataset.lng || '';
             document.getElementById('pickup_contact_name').value = option.dataset.contact || '';
             document.getElementById('pickup_contact_phone').value = option.dataset.phone || '';
+        } else {
+            // Clear all fields when "-- Select Address or Enter Manually --" is selected
+            document.getElementById('pickup_address').value = '';
+            document.getElementById('pickup_lat').value = '';
+            document.getElementById('pickup_lng').value = '';
+            document.getElementById('pickup_contact_name').value = '';
+            document.getElementById('pickup_contact_phone').value = '';
         }
     });
 }
@@ -769,6 +776,13 @@ if (deliverySelect) {
             document.getElementById('delivery_lng').value = option.dataset.lng || '';
             document.getElementById('delivery_contact_name').value = option.dataset.contact || '';
             document.getElementById('delivery_contact_phone').value = option.dataset.phone || '';
+        } else {
+            // Clear all fields when "-- Select Address or Enter Manually --" is selected
+            document.getElementById('delivery_address').value = '';
+            document.getElementById('delivery_lat').value = '';
+            document.getElementById('delivery_lng').value = '';
+            document.getElementById('delivery_contact_name').value = '';
+            document.getElementById('delivery_contact_phone').value = '';
         }
     });
 }
