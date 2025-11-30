@@ -113,14 +113,24 @@
         </div>
 
         <div class="form-group">
-            <label for="scheduled_pickup_time" class="form-label">Scheduled Pickup Time:</label>
-            <input
-                type="datetime-local"
-                id="scheduled_pickup_time"
-                name="scheduled_pickup_time"
-                class="form-control"
-                value="{{ _post.scheduled_pickup_time ?? '' }}"
-            >
+            <label class="form-label">Scheduled Pickup Time:</label>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label for="scheduled_pickup_date" class="form-label text-sm text-gray-600">Date:</label>
+                    <input
+                        type="date"
+                        id="scheduled_pickup_date"
+                        class="form-control"
+                    >
+                </div>
+                <div>
+                    <label for="scheduled_pickup_time_select" class="form-label text-sm text-gray-600">Time:</label>
+                    <select id="scheduled_pickup_time_select" class="form-control">
+                        <option value="">-- Select Time --</option>
+                    </select>
+                </div>
+            </div>
+            <input type="hidden" id="scheduled_pickup_time" name="scheduled_pickup_time" value="{{ _post.scheduled_pickup_time ?? '' }}">
             <small class="form-text">When should the package be picked up? (Optional)</small>
         </div>
     </div>
@@ -228,14 +238,24 @@
         </div>
 
         <div class="form-group">
-            <label for="scheduled_delivery_time" class="form-label">Scheduled Delivery Time:</label>
-            <input
-                type="datetime-local"
-                id="scheduled_delivery_time"
-                name="scheduled_delivery_time"
-                class="form-control"
-                value="{{ _post.scheduled_delivery_time ?? '' }}"
-            >
+            <label class="form-label">Scheduled Delivery Time:</label>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label for="scheduled_delivery_date" class="form-label text-sm text-gray-600">Date:</label>
+                    <input
+                        type="date"
+                        id="scheduled_delivery_date"
+                        class="form-control"
+                    >
+                </div>
+                <div>
+                    <label for="scheduled_delivery_time_select" class="form-label text-sm text-gray-600">Time:</label>
+                    <select id="scheduled_delivery_time_select" class="form-control">
+                        <option value="">-- Select Time --</option>
+                    </select>
+                </div>
+            </div>
+            <input type="hidden" id="scheduled_delivery_time" name="scheduled_delivery_time" value="{{ _post.scheduled_delivery_time ?? '' }}">
             <small class="form-text">When should the package be delivered? (Optional)</small>
         </div>
     </div>
@@ -752,6 +772,81 @@ if (deliverySelect) {
         }
     });
 }
+
+// Generate 15-minute interval time options
+function generateTimeOptions(selectId) {
+    const select = document.getElementById(selectId);
+    if (!select) return;
+
+    // Generate times in 15-minute intervals
+    for (let hour = 0; hour < 24; hour++) {
+        for (let minute = 0; minute < 60; minute += 15) {
+            const hourStr = String(hour).padStart(2, '0');
+            const minuteStr = String(minute).padStart(2, '0');
+            const timeValue = `${hourStr}:${minuteStr}`;
+
+            const option = document.createElement('option');
+            option.value = timeValue;
+            option.textContent = timeValue;
+            select.appendChild(option);
+        }
+    }
+}
+
+// Populate time selects with 15-minute intervals
+generateTimeOptions('scheduled_pickup_time_select');
+generateTimeOptions('scheduled_delivery_time_select');
+
+// Function to combine date and time into hidden datetime field
+function combineDateTimeFields(dateId, timeId, hiddenId) {
+    const dateInput = document.getElementById(dateId);
+    const timeSelect = document.getElementById(timeId);
+    const hiddenInput = document.getElementById(hiddenId);
+
+    if (!dateInput || !timeSelect || !hiddenInput) return;
+
+    const updateHiddenField = () => {
+        const dateValue = dateInput.value;
+        const timeValue = timeSelect.value;
+
+        if (dateValue && timeValue) {
+            // Combine into datetime-local format (YYYY-MM-DDTHH:MM)
+            hiddenInput.value = `${dateValue}T${timeValue}`;
+        } else {
+            hiddenInput.value = '';
+        }
+    };
+
+    dateInput.addEventListener('change', updateHiddenField);
+    timeSelect.addEventListener('change', updateHiddenField);
+}
+
+// Setup pickup datetime combination
+combineDateTimeFields('scheduled_pickup_date', 'scheduled_pickup_time_select', 'scheduled_pickup_time');
+
+// Setup delivery datetime combination
+combineDateTimeFields('scheduled_delivery_date', 'scheduled_delivery_time_select', 'scheduled_delivery_time');
+
+// Parse existing values if form is being repopulated (validation errors)
+function parseExistingDateTime(hiddenId, dateId, timeId) {
+    const hiddenInput = document.getElementById(hiddenId);
+    const dateInput = document.getElementById(dateId);
+    const timeSelect = document.getElementById(timeId);
+
+    if (!hiddenInput || !dateInput || !timeSelect) return;
+
+    const existingValue = hiddenInput.value;
+    if (existingValue) {
+        // Split datetime-local format (YYYY-MM-DDTHH:MM)
+        const [datePart, timePart] = existingValue.split('T');
+        if (datePart) dateInput.value = datePart;
+        if (timePart) timeSelect.value = timePart;
+    }
+}
+
+// Parse existing values on page load
+parseExistingDateTime('scheduled_pickup_time', 'scheduled_pickup_date', 'scheduled_pickup_time_select');
+parseExistingDateTime('scheduled_delivery_time', 'scheduled_delivery_date', 'scheduled_delivery_time_select');
 
 // Real-time validation functionality
 const validationMessages = document.getElementById('validationMessages');
