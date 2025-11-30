@@ -266,6 +266,80 @@
   .mobile-menu-item {
     @apply block py-3 px-4 text-gray-700 hover:bg-gray-100 hover:text-primary-600 rounded no-underline font-medium transition-colors;
   }
+
+  /* Notification bell and badge */
+  .notification-bell {
+    @apply relative cursor-pointer p-2 text-gray-700 hover:text-primary-600 transition-colors;
+  }
+
+  .notification-badge {
+    @apply absolute top-0 right-0 w-5 h-5 bg-danger-500 text-white text-xs font-bold rounded-full flex items-center justify-center;
+  }
+
+  /* Notification dropdown panel */
+  .notification-panel {
+    @apply absolute right-0 mt-2 w-96 max-w-full bg-white rounded-lg shadow-xl border border-gray-200 z-50 opacity-0 invisible transform scale-95 transition-all duration-200 ease-out max-h-96 overflow-hidden flex flex-col;
+  }
+
+  .notification-panel.show {
+    @apply opacity-100 visible scale-100;
+  }
+
+  .notification-panel-header {
+    @apply flex justify-between items-center px-4 py-3 border-b border-gray-200 bg-white;
+  }
+
+  .notification-panel-header h3 {
+    @apply text-sm font-semibold text-gray-900 m-0;
+  }
+
+  .notification-panel-body {
+    @apply overflow-y-auto flex-1 bg-white;
+  }
+
+  .notification-item {
+    @apply flex gap-3 px-4 py-3 hover:bg-gray-50 transition-colors cursor-pointer border-b border-gray-100;
+  }
+
+  .notification-item:last-child {
+    @apply border-b-0;
+  }
+
+  .notification-item.unread {
+    @apply bg-primary-50 hover:bg-primary-100;
+  }
+
+  .notification-icon {
+    @apply flex-shrink-0 w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center text-lg;
+  }
+
+  .notification-content {
+    @apply flex-1 min-w-0;
+  }
+
+  .notification-title {
+    @apply font-medium text-sm text-gray-900 m-0 mb-0.5;
+  }
+
+  .notification-message {
+    @apply text-sm text-gray-600 m-0 mb-1;
+  }
+
+  .notification-time {
+    @apply text-xs text-gray-500 m-0;
+  }
+
+  .notification-empty {
+    @apply px-4 py-12 text-center text-gray-500 text-sm;
+  }
+
+  .notification-footer {
+    @apply px-4 py-3 border-t border-gray-200 bg-white;
+  }
+
+  .notification-mark-all-read {
+    @apply text-sm text-primary-600 hover:text-primary-700 font-medium cursor-pointer transition-colors;
+  }
 }
 
 /* Custom utilities */

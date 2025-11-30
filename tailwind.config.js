@@ -4,6 +4,15 @@ module.exports = {
     "./src/Views/**/*.twig",
     "./src/Views/**/*.php",
     "./public/**/*.html",
+    "./public/assets/js/**/*.js",
+  ],
+  safelist: [
+    'notification-item',
+    'notification-icon',
+    'notification-content',
+    'notification-title',
+    'notification-message',
+    'notification-time',
   ],
   theme: {
     extend: {
