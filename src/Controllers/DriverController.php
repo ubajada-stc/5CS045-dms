@@ -7,6 +7,7 @@ use App\Repositories\DriverRepository;
 use App\Repositories\OrderRepository;
 use App\Repositories\UserRepository;
 use App\Repositories\OrderStatusHistoryRepository;
+use App\Repositories\NotificationRepository;
 
 class DriverController
 {
@@ -14,6 +15,7 @@ class DriverController
     private $orderRepository;
     private $userRepository;
     private $statusHistoryRepository;
+    private $notificationRepository;
 
     public function __construct()
     {
@@ -22,6 +24,7 @@ class DriverController
         $this->orderRepository = new OrderRepository($db);
         $this->userRepository = new UserRepository($db);
         $this->statusHistoryRepository = new OrderStatusHistoryRepository();
+        $this->notificationRepository = new NotificationRepository($db);
     }
 
     /**
@@ -180,6 +183,29 @@ class DriverController
                     if ($driver) {
                         $this->driverRepository->incrementDeliveries($driver->getId());
                     }
+                }
+
+                // Notify customer about status change
+                $statusMessages = [
+                    'picked_up' => 'Your order has been picked up by the driver.',
+                    'in_transit' => 'Your order is on the way!',
+                    'delivered' => 'Your order has been delivered successfully.'
+                ];
+
+                $notificationTypes = [
+                    'picked_up' => 'order_picked_up',
+                    'in_transit' => 'order_in_transit',
+                    'delivered' => 'order_delivered'
+                ];
+
+                if (isset($statusMessages[$newStatus])) {
+                    $this->notificationRepository->notify(
+                        $delivery->getCustomerId(),
+                        $notificationTypes[$newStatus],
+                        'Order Status Updated',
+                        $statusMessages[$newStatus],
+                        $delivery->getId()
+                    );
                 }
 
                 setFlash('success', 'Delivery status updated successfully!');
