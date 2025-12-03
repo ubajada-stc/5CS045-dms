@@ -230,9 +230,16 @@ function verifyRecaptcha(string $response): bool
 {
     $secretKey = env('RECAPTCHA_SECRET_KEY');
 
-    // If no secret key is configured, skip verification (for development)
+    // Validate that reCAPTCHA is properly configured
     if (empty($secretKey) || $secretKey === 'your_recaptcha_secret_key_here') {
-        return true;
+        error_log('reCAPTCHA is not configured. Please set RECAPTCHA_SECRET_KEY in .env file');
+        return false;
+    }
+
+    // Validate that a response was provided
+    if (empty($response)) {
+        error_log('reCAPTCHA response is empty');
+        return false;
     }
 
     // Make request to Google's verification endpoint
