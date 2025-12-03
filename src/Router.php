@@ -95,6 +95,15 @@ class Router
         $r->addRoute('GET', '/dispatcher/customers/change-password/{userGuid}', ['App\Controllers\DispatcherController', 'changeCustomerPasswordForm']);
         $r->addRoute('POST', '/dispatcher/customers/change-password/{userGuid}', ['App\Controllers\DispatcherController', 'changeCustomerPassword']);
 
+        // Dispatcher - Warehouse Settings Management
+        $r->addRoute('GET', '/dispatcher/warehouses', ['App\Controllers\DispatcherController', 'warehouses']);
+        $r->addRoute('GET', '/dispatcher/warehouses/create', ['App\Controllers\DispatcherController', 'createWarehouseForm']);
+        $r->addRoute('POST', '/dispatcher/warehouses/create', ['App\Controllers\DispatcherController', 'createWarehouse']);
+        $r->addRoute('GET', '/dispatcher/warehouses/edit/{guid}', ['App\Controllers\DispatcherController', 'editWarehouseForm']);
+        $r->addRoute('POST', '/dispatcher/warehouses/edit/{guid}', ['App\Controllers\DispatcherController', 'updateWarehouse']);
+        $r->addRoute('POST', '/dispatcher/warehouses/delete/{guid}', ['App\Controllers\DispatcherController', 'deleteWarehouse']);
+        $r->addRoute('POST', '/dispatcher/warehouses/set-default/{guid}', ['App\Controllers\DispatcherController', 'setDefaultWarehouse']);
+
         // Notification API routes
         $r->addRoute('GET', '/notifications/unread', ['App\Controllers\NotificationController', 'getUnread']);
         $r->addRoute('POST', '/notifications/mark-read/{guid}', ['App\Controllers\NotificationController', 'markAsRead']);

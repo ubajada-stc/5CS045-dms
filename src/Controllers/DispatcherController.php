@@ -9,6 +9,7 @@ use App\Repositories\DriverRepository;
 use App\Repositories\UserRepository;
 use App\Repositories\NotificationRepository;
 use App\Repositories\OrderStatusHistoryRepository;
+use App\Repositories\WarehouseSettingsRepository;
 
 class DispatcherController
 {
@@ -16,6 +17,7 @@ class DispatcherController
     private $driverRepository;
     private $userRepository;
     private $notificationRepository;
+    private $warehouseRepository;
     private $statusHistoryRepository;
 
     public function __construct()
@@ -25,6 +27,7 @@ class DispatcherController
         $this->driverRepository = new DriverRepository();
         $this->userRepository = new UserRepository($db);
         $this->notificationRepository = new NotificationRepository($db);
+        $this->warehouseRepository = new WarehouseSettingsRepository();
         $this->statusHistoryRepository = new OrderStatusHistoryRepository();
     }
 
@@ -1005,5 +1008,300 @@ class DispatcherController
             setFlash('error', 'An error occurred. Please try again.');
             redirect('/dispatcher/customers/change-password/' . $userGuid);
         }
+    }
+
+    /**
+     * List all warehouses
+     */
+    public function warehouses(): void
+    {
+        requireAuth();
+        requireRole('dispatcher');
+
+        $warehouses = $this->warehouseRepository->findAll();
+
+        view('dispatcher/warehouses/list', [
+            'warehouses' => $warehouses
+        ]);
+    }
+
+    /**
+     * Show create warehouse form
+     */
+    public function createWarehouseForm(): void
+    {
+        requireAuth();
+        requireRole('dispatcher');
+
+        view('dispatcher/warehouses/create', []);
+    }
+
+    /**
+     * Create new warehouse
+     */
+    public function createWarehouse(): void
+    {
+        requireAuth();
+        requireRole('dispatcher');
+
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            redirect('/dispatcher/warehouses');
+            return;
+        }
+
+        // Capture form data
+        $name = trim($_POST['name'] ?? '');
+        $address = trim($_POST['address'] ?? '');
+        $lat = isset($_POST['lat']) ? (float)$_POST['lat'] : null;
+        $lng = isset($_POST['lng']) ? (float)$_POST['lng'] : null;
+        $contactName = trim($_POST['contact_name'] ?? '');
+        $contactPhone = trim($_POST['contact_phone'] ?? '');
+        $isDefault = isset($_POST['is_default']) ? 1 : 0;
+
+        // Validation
+        $errors = [];
+        if (empty($name)) {
+            $errors[] = 'Warehouse name is required.';
+        }
+        if (empty($address)) {
+            $errors[] = 'Address is required.';
+        }
+        if ($lat === null || $lng === null) {
+            $errors[] = 'Location coordinates are required. Please use the map picker.';
+        }
+        if ($lat < -90 || $lat > 90) {
+            $errors[] = 'Invalid latitude. Must be between -90 and 90.';
+        }
+        if ($lng < -180 || $lng > 180) {
+            $errors[] = 'Invalid longitude. Must be between -180 and 180.';
+        }
+        if (empty($contactName)) {
+            $errors[] = 'Contact name is required.';
+        }
+        if (empty($contactPhone)) {
+            $errors[] = 'Contact phone is required.';
+        } elseif (!preg_match('/^[+]?[0-9\s\-()]+$/', $contactPhone)) {
+            $errors[] = 'Invalid phone number format.';
+        }
+
+        if (!empty($errors)) {
+            foreach ($errors as $error) {
+                setFlash('error', $error);
+            }
+            redirect('/dispatcher/warehouses/create');
+            return;
+        }
+
+        try {
+            $id = $this->warehouseRepository->create(
+                $name,
+                $address,
+                $lat,
+                $lng,
+                $contactName,
+                $contactPhone,
+                $isDefault
+            );
+
+            if ($id) {
+                setFlash('success', 'Warehouse created successfully!');
+                redirect('/dispatcher/warehouses');
+            } else {
+                setFlash('error', 'Failed to create warehouse.');
+                redirect('/dispatcher/warehouses/create');
+            }
+        } catch (\Exception $e) {
+            error_log("Error creating warehouse: " . $e->getMessage());
+            setFlash('error', 'An error occurred. Please try again.');
+            redirect('/dispatcher/warehouses/create');
+        }
+    }
+
+    /**
+     * Show edit warehouse form
+     */
+    public function editWarehouseForm(string $guid): void
+    {
+        requireAuth();
+        requireRole('dispatcher');
+
+        $warehouse = $this->warehouseRepository->findByGuid($guid);
+
+        if (!$warehouse) {
+            setFlash('error', 'Warehouse not found.');
+            redirect('/dispatcher/warehouses');
+            return;
+        }
+
+        view('dispatcher/warehouses/edit', [
+            'warehouse' => $warehouse
+        ]);
+    }
+
+    /**
+     * Update warehouse
+     */
+    public function updateWarehouse(string $guid): void
+    {
+        requireAuth();
+        requireRole('dispatcher');
+
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            redirect('/dispatcher/warehouses');
+            return;
+        }
+
+        $warehouse = $this->warehouseRepository->findByGuid($guid);
+        if (!$warehouse) {
+            setFlash('error', 'Warehouse not found.');
+            redirect('/dispatcher/warehouses');
+            return;
+        }
+
+        // Capture form data
+        $name = trim($_POST['name'] ?? '');
+        $address = trim($_POST['address'] ?? '');
+        $lat = isset($_POST['lat']) ? (float)$_POST['lat'] : null;
+        $lng = isset($_POST['lng']) ? (float)$_POST['lng'] : null;
+        $contactName = trim($_POST['contact_name'] ?? '');
+        $contactPhone = trim($_POST['contact_phone'] ?? '');
+        $isDefault = isset($_POST['is_default']) ? 1 : 0;
+
+        // Validation
+        $errors = [];
+        if (empty($name)) {
+            $errors[] = 'Warehouse name is required.';
+        }
+        if (empty($address)) {
+            $errors[] = 'Address is required.';
+        }
+        if ($lat === null || $lng === null) {
+            $errors[] = 'Location coordinates are required.';
+        }
+        if ($lat < -90 || $lat > 90) {
+            $errors[] = 'Invalid latitude.';
+        }
+        if ($lng < -180 || $lng > 180) {
+            $errors[] = 'Invalid longitude.';
+        }
+        if (empty($contactName)) {
+            $errors[] = 'Contact name is required.';
+        }
+        if (empty($contactPhone)) {
+            $errors[] = 'Contact phone is required.';
+        } elseif (!preg_match('/^[+]?[0-9\s\-()]+$/', $contactPhone)) {
+            $errors[] = 'Invalid phone number format.';
+        }
+
+        if (!empty($errors)) {
+            foreach ($errors as $error) {
+                setFlash('error', $error);
+            }
+            redirect('/dispatcher/warehouses/edit/' . $guid);
+            return;
+        }
+
+        try {
+            $success = $this->warehouseRepository->update(
+                $warehouse->getId(),
+                $name,
+                $address,
+                $lat,
+                $lng,
+                $contactName,
+                $contactPhone,
+                $isDefault
+            );
+
+            if ($success) {
+                setFlash('success', 'Warehouse updated successfully!');
+                redirect('/dispatcher/warehouses');
+            } else {
+                setFlash('error', 'Failed to update warehouse.');
+                redirect('/dispatcher/warehouses/edit/' . $guid);
+            }
+        } catch (\Exception $e) {
+            error_log("Error updating warehouse: " . $e->getMessage());
+            setFlash('error', 'An error occurred. Please try again.');
+            redirect('/dispatcher/warehouses/edit/' . $guid);
+        }
+    }
+
+    /**
+     * Delete warehouse (soft delete)
+     */
+    public function deleteWarehouse(string $guid): void
+    {
+        requireAuth();
+        requireRole('dispatcher');
+
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            redirect('/dispatcher/warehouses');
+            return;
+        }
+
+        $warehouse = $this->warehouseRepository->findByGuid($guid);
+        if (!$warehouse) {
+            setFlash('error', 'Warehouse not found.');
+            redirect('/dispatcher/warehouses');
+            return;
+        }
+
+        if ($warehouse->isDefault()) {
+            setFlash('error', 'Cannot delete the default warehouse. Please set another warehouse as default first.');
+            redirect('/dispatcher/warehouses');
+            return;
+        }
+
+        try {
+            $success = $this->warehouseRepository->delete($warehouse->getId());
+
+            if ($success) {
+                setFlash('success', 'Warehouse deleted successfully!');
+            } else {
+                setFlash('error', 'Failed to delete warehouse.');
+            }
+        } catch (\Exception $e) {
+            error_log("Error deleting warehouse: " . $e->getMessage());
+            setFlash('error', 'An error occurred. Please try again.');
+        }
+
+        redirect('/dispatcher/warehouses');
+    }
+
+    /**
+     * Set warehouse as default
+     */
+    public function setDefaultWarehouse(string $guid): void
+    {
+        requireAuth();
+        requireRole('dispatcher');
+
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            redirect('/dispatcher/warehouses');
+            return;
+        }
+
+        $warehouse = $this->warehouseRepository->findByGuid($guid);
+        if (!$warehouse) {
+            setFlash('error', 'Warehouse not found.');
+            redirect('/dispatcher/warehouses');
+            return;
+        }
+
+        try {
+            $success = $this->warehouseRepository->setAsDefault($warehouse->getId());
+
+            if ($success) {
+                setFlash('success', 'Default warehouse updated successfully!');
+            } else {
+                setFlash('error', 'Failed to set default warehouse.');
+            }
+        } catch (\Exception $e) {
+            error_log("Error setting default warehouse: " . $e->getMessage());
+            setFlash('error', 'An error occurred. Please try again.');
+        }
+
+        redirect('/dispatcher/warehouses');
     }
 }

@@ -8,6 +8,7 @@ use App\Repositories\CustomerAddressRepository;
 use App\Repositories\OrderStatusHistoryRepository;
 use App\Repositories\NotificationRepository;
 use App\Repositories\UserRepository;
+use App\Repositories\WarehouseSettingsRepository;
 
 class CustomerController
 {
@@ -16,6 +17,7 @@ class CustomerController
     private OrderStatusHistoryRepository $historyRepository;
     private NotificationRepository $notificationRepository;
     private UserRepository $userRepository;
+    private WarehouseSettingsRepository $warehouseRepository;
 
     public function __construct()
     {
@@ -25,6 +27,7 @@ class CustomerController
         $this->historyRepository = new OrderStatusHistoryRepository($db);
         $this->notificationRepository = new NotificationRepository($db);
         $this->userRepository = new UserRepository($db);
+        $this->warehouseRepository = new WarehouseSettingsRepository();
     }
 
     /**
@@ -219,13 +222,27 @@ class CustomerController
         }
 
         try {
+        // Resolve pickup address from warehouse if empty
+        if (empty($pickupAddress)) {
+            $warehouse = $this->warehouseRepository->findDefault();
+            if ($warehouse) {
+                $pickupAddress = $warehouse->getAddress();
+                $pickupLat = $warehouse->getLat();
+                $pickupLng = $warehouse->getLng();
+                $pickupContactName = $warehouse->getContactName();
+                $pickupContactPhone = $warehouse->getContactPhone();
+            } else {
+                $pickupAddress = 'Default Warehouse'; // Fallback
+            }
+        }
+
             // Create order
             $orderId = $this->orderRepository->create(
                 generateGuid(),
                 $customerId,
                 null, // driver_id (not assigned yet)
                 null, // dispatcher_id (not assigned yet)
-                $pickupAddress ?: 'Default Warehouse', // Use default if empty
+                $pickupAddress,
                 $pickupLat,
                 $pickupLng,
                 $pickupContactName,
