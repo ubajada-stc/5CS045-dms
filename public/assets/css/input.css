@@ -341,6 +341,23 @@
   .notification-mark-all-read {
     @apply text-sm text-primary-600 hover:text-primary-700 font-medium cursor-pointer transition-colors;
   }
+
+  /* Profile-specific styles */
+  .profile-container {
+    @apply max-w-xl mx-auto;
+  }
+
+  .help-text {
+    @apply text-gray-600 mb-6;
+  }
+
+  .security-tips {
+    @apply my-4 pl-5;
+  }
+
+  .security-tips li {
+    @apply mb-2 text-gray-700;
+  }
 }
 
 /* Custom utilities */
