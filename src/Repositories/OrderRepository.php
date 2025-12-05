@@ -752,4 +752,97 @@ class OrderRepository
         }
     }
 
+    /**
+     * Search pending orders with multiple filter criteria
+     *
+     * @param array $filters Associative array of filter criteria:
+     *   - 'order_number' => string (exact match)
+     *   - 'customer_name' => string (partial match)
+     *   - 'delivery_address' => string (partial match)
+     *   - 'pickup_address' => string (partial match)
+     *   - 'scheduled_pickup_date' => string (YYYY-MM-DD format)
+     *   - 'scheduled_delivery_date' => string (YYYY-MM-DD format)
+     * @return array Array of Order objects with customer names
+     */
+    public function searchPendingOrders(array $filters): array
+    {
+        // Base query with JOINs (same pattern as findByStatusWithDetails)
+        $sql = "SELECT o.*,
+                       c.full_name as customer_name, c.email as customer_email,
+                       d.full_name as driver_name, d.email as driver_email,
+                       disp.full_name as dispatcher_name
+                FROM orders o
+                LEFT JOIN users c ON o.customer_id = c.id
+                LEFT JOIN users d ON o.driver_id = d.id
+                LEFT JOIN users disp ON o.dispatcher_id = disp.id
+                WHERE o.status = 'pending'";
+
+        $params = [];
+        $conditions = [];
+
+        // Build dynamic WHERE clauses
+        // ORDER NUMBER: Partial match (case-insensitive)
+        if (!empty($filters['order_number'])) {
+            $conditions[] = "o.order_number LIKE :order_number";
+            $params[':order_number'] = '%' . trim($filters['order_number']) . '%';
+        }
+
+        // CUSTOMER NAME: Partial match (case-insensitive)
+        if (!empty($filters['customer_name'])) {
+            $conditions[] = "c.full_name LIKE :customer_name";
+            $params[':customer_name'] = '%' . trim($filters['customer_name']) . '%';
+        }
+
+        // DELIVERY ADDRESS: Partial match (case-insensitive)
+        if (!empty($filters['delivery_address'])) {
+            $conditions[] = "o.delivery_address LIKE :delivery_address";
+            $params[':delivery_address'] = '%' . trim($filters['delivery_address']) . '%';
+        }
+
+        // PICKUP ADDRESS: Partial match (case-insensitive)
+        if (!empty($filters['pickup_address'])) {
+            $conditions[] = "o.pickup_address LIKE :pickup_address";
+            $params[':pickup_address'] = '%' . trim($filters['pickup_address']) . '%';
+        }
+
+        // SCHEDULED PICKUP DATE: Date match (ignores time component)
+        if (!empty($filters['scheduled_pickup_date'])) {
+            $conditions[] = "DATE(o.scheduled_pickup_time) = :scheduled_pickup_date";
+            $params[':scheduled_pickup_date'] = $filters['scheduled_pickup_date'];
+        }
+
+        // SCHEDULED DELIVERY DATE: Date match (ignores time component)
+        if (!empty($filters['scheduled_delivery_date'])) {
+            $conditions[] = "DATE(o.scheduled_delivery_time) = :scheduled_delivery_date";
+            $params[':scheduled_delivery_date'] = $filters['scheduled_delivery_date'];
+        }
+
+        // Append conditions with AND logic
+        if (!empty($conditions)) {
+            $sql .= " AND " . implode(" AND ", $conditions);
+        }
+
+        $sql .= " ORDER BY o.created_at DESC";
+
+        try {
+            $stmt = $this->db->prepare($sql);
+            $stmt->execute($params);
+
+            $orders = [];
+            while ($data = $stmt->fetch()) {
+                $order = Order::fromArray($data);
+                $order->customerName = $data['customer_name'] ?? null;
+                $order->driverName = $data['driver_name'] ?? null;
+                $order->dispatcherName = $data['dispatcher_name'] ?? null;
+                $orders[] = $order;
+            }
+
+            return $orders;
+
+        } catch (\PDOException $e) {
+            error_log("Error searching pending orders: " . $e->getMessage());
+            return [];
+        }
+    }
+
 }

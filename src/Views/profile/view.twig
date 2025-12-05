@@ -5,45 +5,45 @@
 {% block content %}
 <div class="page-header">
     <h1>My Profile</h1>
-    <div class="header-actions">
-        <a href="{{ url('profile/edit') }}" class="btn btn-primary">Edit Profile</a>
-        <a href="{{ url('profile/change-password') }}" class="btn btn-secondary">Change Password</a>
+    <div class="flex gap-2.5 flex-col md:flex-row w-full md:w-auto">
+        <a href="{{ url('profile/edit') }}" class="btn btn-primary w-full md:w-auto">Edit Profile</a>
+        <a href="{{ url('profile/change-password') }}" class="btn btn-secondary w-full md:w-auto">Change Password</a>
     </div>
 </div>
 
 <div class="profile-container">
     <div class="card">
-        <h2>Personal Information</h2>
-        <div class="profile-info">
-            <div class="info-item">
-                <label>Full Name:</label>
-                <p>{{ user.getFullName()|e }}</p>
+        <h2 class="mt-0 mb-5 text-gray-800 border-b-2 border-gray-200 pb-2.5">Personal Information</h2>
+        <div class="mt-5">
+            <div class="mb-5 pb-4 border-b border-gray-200">
+                <label class="block font-semibold text-gray-600 mb-1 text-sm">Full Name:</label>
+                <p class="m-0 text-gray-800 text-base">{{ user.getFullName()|e }}</p>
             </div>
 
-            <div class="info-item">
-                <label>Email:</label>
-                <p>{{ user.getEmail()|e }}</p>
+            <div class="mb-5 pb-4 border-b border-gray-200">
+                <label class="block font-semibold text-gray-600 mb-1 text-sm">Email:</label>
+                <p class="m-0 text-gray-800 text-base">{{ user.getEmail()|e }}</p>
             </div>
 
-            <div class="info-item">
-                <label>Phone:</label>
-                <p>
+            <div class="mb-5 pb-4 border-b border-gray-200">
+                <label class="block font-semibold text-gray-600 mb-1 text-sm">Phone:</label>
+                <p class="m-0 text-gray-800 text-base">
                     {% if user.getPhone() %}
                         {{ user.getPhone()|e }}
                     {% else %}
-                        <em>Not provided</em>
+                        <em class="text-gray-400">Not provided</em>
                     {% endif %}
                 </p>
             </div>
 
-            <div class="info-item">
-                <label>Role:</label>
-                <p>{{ user.getRole()|capitalize|e }}</p>
+            <div class="mb-5 pb-4 border-b border-gray-200">
+                <label class="block font-semibold text-gray-600 mb-1 text-sm">Role:</label>
+                <p class="m-0 text-gray-800 text-base">{{ user.getRole()|capitalize|e }}</p>
             </div>
 
-            <div class="info-item">
-                <label>Account Status:</label>
-                <p>
+            <div class="mb-5 pb-4 border-b border-gray-200">
+                <label class="block font-semibold text-gray-600 mb-1 text-sm">Account Status:</label>
+                <p class="m-0 text-gray-800 text-base">
                     {% if user.getStatus() == 'active' %}
                         <span class="badge badge-success">Active</span>
                     {% else %}
@@ -52,242 +52,64 @@
                 </p>
             </div>
 
-            <div class="info-item">
-                <label>Member Since:</label>
-                <p>{{ user.getCreatedAt()|format_date('M d, Y') }}</p>
+            <div class="mb-5 pb-4 border-b-0">
+                <label class="block font-semibold text-gray-600 mb-1 text-sm">Member Since:</label>
+                <p class="m-0 text-gray-800 text-base">{{ user.getCreatedAt()|format_date('M d, Y') }}</p>
             </div>
         </div>
     </div>
 
     {% if role == 'driver' and driver %}
     <div class="card">
-        <h2>Vehicle Information</h2>
-        <div class="profile-info">
-            <div class="info-item">
-                <label>Vehicle Type:</label>
-                <p>{{ driver.getVehicleType()|e }}</p>
+        <h2 class="mt-0 mb-5 text-gray-800 border-b-2 border-gray-200 pb-2.5">Vehicle Information</h2>
+        <div class="mt-5">
+            <div class="mb-5 pb-4 border-b border-gray-200">
+                <label class="block font-semibold text-gray-600 mb-1 text-sm">Vehicle Type:</label>
+                <p class="m-0 text-gray-800 text-base">{{ driver.getVehicleType()|e }}</p>
             </div>
 
-            <div class="info-item">
-                <label>Vehicle Plate:</label>
-                <p>{{ driver.getVehiclePlate()|e }}</p>
+            <div class="mb-5 pb-4 border-b border-gray-200">
+                <label class="block font-semibold text-gray-600 mb-1 text-sm">Vehicle Plate:</label>
+                <p class="m-0 text-gray-800 text-base">{{ driver.getVehiclePlate()|e }}</p>
             </div>
 
-            <div class="info-item">
-                <label>License Number:</label>
-                <p>{{ driver.getLicenseNumber()|e }}</p>
+            <div class="mb-5 pb-4 border-b border-gray-200">
+                <label class="block font-semibold text-gray-600 mb-1 text-sm">License Number:</label>
+                <p class="m-0 text-gray-800 text-base">{{ driver.getLicenseNumber()|e }}</p>
             </div>
 
-            <div class="info-item">
-                <label>Availability Status:</label>
-                <p>
+            <div class="mb-5 pb-4 border-b border-gray-200">
+                <label class="block font-semibold text-gray-600 mb-1 text-sm">Availability Status:</label>
+                <p class="m-0 text-gray-800 text-base">
                     {% set badge = driver.getAvailabilityBadge() %}
                     <span class="badge {{ badge.class }}">{{ badge.label }}</span>
                 </p>
             </div>
 
-            <div class="info-item">
-                <label>Total Deliveries:</label>
-                <p>{{ driver.getTotalDeliveries() }}</p>
+            <div class="mb-5 pb-4 border-b-0">
+                <label class="block font-semibold text-gray-600 mb-1 text-sm">Total Deliveries:</label>
+                <p class="m-0 text-gray-800 text-base">{{ driver.getTotalDeliveries() }}</p>
             </div>
         </div>
     </div>
     {% endif %}
 
     <div class="card">
-        <h2>Quick Actions</h2>
-        <div class="quick-links">
-            <a href="{{ url('dashboard') }}" class="quick-link-item">
-                <strong>Dashboard</strong>
-                <span>Back to your dashboard</span>
+        <h2 class="mt-0 mb-5 text-gray-800 border-b-2 border-gray-200 pb-2.5">Quick Actions</h2>
+        <div class="grid gap-4">
+            <a href="{{ url('dashboard') }}" class="block p-4 bg-gray-100 rounded border border-gray-200 no-underline text-inherit transition-colors duration-200 hover:bg-gray-200">
+                <strong class="block text-gray-800 mb-1 text-base">Dashboard</strong>
+                <span class="block text-gray-600 text-sm">Back to your dashboard</span>
             </a>
-            <a href="{{ url('profile/edit') }}" class="quick-link-item">
-                <strong>Edit Profile</strong>
-                <span>Update your personal information</span>
+            <a href="{{ url('profile/edit') }}" class="block p-4 bg-gray-100 rounded border border-gray-200 no-underline text-inherit transition-colors duration-200 hover:bg-gray-200">
+                <strong class="block text-gray-800 mb-1 text-base">Edit Profile</strong>
+                <span class="block text-gray-600 text-sm">Update your personal information</span>
             </a>
-            <a href="{{ url('profile/change-password') }}" class="quick-link-item">
-                <strong>Change Password</strong>
-                <span>Update your account password</span>
+            <a href="{{ url('profile/change-password') }}" class="block p-4 bg-gray-100 rounded border border-gray-200 no-underline text-inherit transition-colors duration-200 hover:bg-gray-200">
+                <strong class="block text-gray-800 mb-1 text-base">Change Password</strong>
+                <span class="block text-gray-600 text-sm">Update your account password</span>
             </a>
         </div>
     </div>
 </div>
-{% endblock %}
-
-{% block stylesheets %}
-<style>
-.profile-container {
-    max-width: 800px;
-    margin: 0 auto;
-}
-
-.page-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 30px;
-}
-
-.page-header h1 {
-    margin: 0;
-    font-size: 28px;
-    color: #333;
-}
-
-.header-actions {
-    display: flex;
-    gap: 10px;
-}
-
-.card {
-    background: white;
-    border-radius: 8px;
-    padding: 25px;
-    margin-bottom: 20px;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-}
-
-.profile-info {
-    margin-top: 20px;
-}
-
-.info-item {
-    margin-bottom: 20px;
-    padding-bottom: 15px;
-    border-bottom: 1px solid #e0e0e0;
-}
-
-.info-item:last-child {
-    border-bottom: none;
-}
-
-.info-item label {
-    display: block;
-    font-weight: 600;
-    color: #555;
-    margin-bottom: 5px;
-    font-size: 14px;
-}
-
-.info-item p {
-    margin: 0;
-    color: #333;
-    font-size: 16px;
-}
-
-.info-item em {
-    color: #999;
-}
-
-.card h2 {
-    margin-top: 0;
-    margin-bottom: 20px;
-    color: #333;
-    border-bottom: 2px solid #e0e0e0;
-    padding-bottom: 10px;
-}
-
-.quick-links {
-    display: grid;
-    gap: 15px;
-}
-
-.quick-link-item {
-    display: block;
-    padding: 15px;
-    background: #f8f9fa;
-    border-radius: 4px;
-    text-decoration: none;
-    color: inherit;
-    transition: background 0.2s;
-    border: 1px solid #e0e0e0;
-}
-
-.quick-link-item:hover {
-    background: #e9ecef;
-}
-
-.quick-link-item strong {
-    display: block;
-    color: #333;
-    margin-bottom: 5px;
-    font-size: 16px;
-}
-
-.quick-link-item span {
-    display: block;
-    color: #666;
-    font-size: 14px;
-}
-
-.badge {
-    display: inline-block;
-    padding: 5px 12px;
-    border-radius: 4px;
-    font-size: 14px;
-    font-weight: 600;
-}
-
-.badge-success {
-    background-color: #28a745;
-    color: white;
-}
-
-.badge-secondary {
-    background-color: #6c757d;
-    color: white;
-}
-
-.badge-warning {
-    background-color: #ffc107;
-    color: #333;
-}
-
-.btn {
-    display: inline-block;
-    padding: 10px 20px;
-    border: none;
-    border-radius: 4px;
-    font-size: 14px;
-    font-weight: 600;
-    text-decoration: none;
-    cursor: pointer;
-    transition: background-color 0.2s;
-}
-
-.btn-primary {
-    background-color: #007bff;
-    color: white;
-}
-
-.btn-primary:hover {
-    background-color: #0056b3;
-}
-
-.btn-secondary {
-    background-color: #6c757d;
-    color: white;
-}
-
-.btn-secondary:hover {
-    background-color: #545b62;
-}
-
-@media (max-width: 768px) {
-    .page-header {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 15px;
-    }
-
-    .header-actions {
-        flex-direction: column;
-        width: 100%;
-    }
-
-    .header-actions .btn {
-        width: 100%;
-    }
-}
-</style>
 {% endblock %}

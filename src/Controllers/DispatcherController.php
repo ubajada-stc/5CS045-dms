@@ -87,11 +87,21 @@ class DispatcherController
         requireAuth();
         requireRole('dispatcher');
 
-        $orders = $this->orderRepository->findByStatusWithDetails('pending');
+        // Extract and sanitize filter parameters from GET request
+        $filters = $this->extractFilters($_GET);
+
+        // Fetch filtered or all pending orders
+        if (!empty($filters)) {
+            $orders = $this->orderRepository->searchPendingOrders($filters);
+        } else {
+            $orders = $this->orderRepository->findByStatusWithDetails('pending');
+        }
 
         view('dispatcher/orders/pending', [
             'title' => 'Pending Orders',
-            'orders' => $orders
+            'orders' => $orders,
+            'filters' => $filters,  // Pass filters back to view for repopulation
+            'activeFilterCount' => count(array_filter($filters))  // Count non-empty filters
         ]);
     }
 
@@ -1303,5 +1313,61 @@ class DispatcherController
         }
 
         redirect('/dispatcher/warehouses');
+    }
+
+    /**
+     * Extract and sanitize filter parameters from request
+     *
+     * @param array $request GET or POST array
+     * @return array Sanitized filters
+     */
+    private function extractFilters(array $request): array
+    {
+        $filters = [];
+
+        // Order Number: Trim whitespace, max 50 chars
+        if (isset($request['order_number']) && trim($request['order_number']) !== '') {
+            $filters['order_number'] = substr(trim($request['order_number']), 0, 50);
+        }
+
+        // Customer Name: Trim whitespace, max 191 chars (DB limit)
+        if (isset($request['customer_name']) && trim($request['customer_name']) !== '') {
+            $filters['customer_name'] = substr(trim($request['customer_name']), 0, 191);
+        }
+
+        // Delivery Address: Trim whitespace, max 500 chars
+        if (isset($request['delivery_address']) && trim($request['delivery_address']) !== '') {
+            $filters['delivery_address'] = substr(trim($request['delivery_address']), 0, 500);
+        }
+
+        // Pickup Address: Trim whitespace, max 500 chars
+        if (isset($request['pickup_address']) && trim($request['pickup_address']) !== '') {
+            $filters['pickup_address'] = substr(trim($request['pickup_address']), 0, 500);
+        }
+
+        // Scheduled Pickup Date: Validate YYYY-MM-DD format
+        if (isset($request['scheduled_pickup_date']) && trim($request['scheduled_pickup_date']) !== '') {
+            $date = trim($request['scheduled_pickup_date']);
+            // Validate date format and that it's a real date
+            if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)) {
+                $timestamp = strtotime($date);
+                if ($timestamp !== false) {
+                    $filters['scheduled_pickup_date'] = $date;
+                }
+            }
+        }
+
+        // Scheduled Delivery Date: Validate YYYY-MM-DD format
+        if (isset($request['scheduled_delivery_date']) && trim($request['scheduled_delivery_date']) !== '') {
+            $date = trim($request['scheduled_delivery_date']);
+            if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)) {
+                $timestamp = strtotime($date);
+                if ($timestamp !== false) {
+                    $filters['scheduled_delivery_date'] = $date;
+                }
+            }
+        }
+
+        return $filters;
     }
 }
